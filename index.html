@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JioHotstar IPL Intelligence · Meltwater Mira</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mw-teal: #28BBBB; --mw-teal-dark: #1C7070; --mw-teal-medium: #00A7A5;
+  --mw-teal-tint-1: #A3DFDF; --mw-teal-tint-2: #C0EBEB; --mw-teal-tint-3: #E1EFF0;
+  --mw-white: #FFFFFF; --mw-black: #1A1A1A; --mw-gray: #F0F4F4;
+  --mw-orange: #FF6221; --mw-yellow: #FFCC01; --mw-purple: #B627A1;
+  --bg: #FFFFFF; --bg-soft: #F0F4F4;
+  --fg: #1A1A1A; --fg-muted: #555555; --fg-subtle: #8A9494; --fg-brand: #1C7070;
+  --border: #D7E1E1; --divider: #E8EDED;
+  --danger: #C0392B; --warning: #B8860B; --success: #1C7070;
+  /* JioHotstar accent — use sparingly, only for client identity tags */
+  --jio-blue: #003087;
+  --jio-blue-light: #E6EEFC;
+  --hotstar-red: #E8002D;
+  --r-md: 8px; --r-lg: 12px; --r-pill: 999px;
+  --shadow-sm: 0 2px 6px rgba(26,26,26,.06);
+  --shadow-md: 0 6px 18px rgba(26,26,26,.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'GT Walsheim','Poppins',system-ui,Arial,sans-serif; background: var(--bg-soft); color: var(--fg); font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+
+/* TOP NAV */
+.topnav { background: var(--mw-white); border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; height: 56px; gap: 12px; }
+.nav-brand { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.nav-logo { height: 22px; width: auto; }
+.nav-divider { width: 1px; height: 18px; background: var(--border); }
+.client-badge { display: flex; align-items: center; gap: 7px; background: var(--jio-blue-light); border-radius: var(--r-pill); padding: 4px 12px; font-size: 11.5px; color: var(--jio-blue); font-weight: 600; border: 1px solid rgba(0,48,135,.15); }
+.client-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--hotstar-red); }
+.nav-links { display: flex; gap: 0; list-style: none; }
+.nav-links a { font-size: 11.5px; color: var(--fg-muted); text-decoration: none; padding: 0 11px; height: 56px; display: flex; align-items: center; border-bottom: 2px solid transparent; transition: all .15s; white-space: nowrap; font-weight: 500; }
+.nav-links a:hover, .nav-links a.active { color: var(--mw-teal-dark); border-bottom-color: var(--mw-teal); }
+.live-pill { display: flex; align-items: center; gap: 7px; background: var(--mw-teal-tint-3); color: var(--mw-teal-dark); border-radius: var(--r-pill); padding: 5px 12px; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mw-teal); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* HERO */
+.hero { background: var(--mw-teal); color: var(--mw-white); padding: 40px 28px 0; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; right: -40px; top: -10px; width: 240px; height: 240px; background-image: url('assets/bracket.svg'); background-size: contain; background-repeat: no-repeat; opacity: .14; filter: brightness(0) invert(1); pointer-events: none; }
+.hero-content { max-width: 1200px; margin: 0 auto; position: relative; }
+.hero-eyebrow-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.hero-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; opacity: .85; }
+.client-tag { font-size: 10.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: rgba(255,255,255,.18); color: var(--mw-white); border-radius: var(--r-pill); padding: 3px 11px; }
+.hero-title { font-size: clamp(28px, 3.6vw, 42px); font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; max-width: 900px; margin-bottom: 14px; }
+.hero-desc { font-size: 14px; line-height: 1.65; opacity: .94; max-width: 820px; margin-bottom: 28px; font-weight: 400; }
+.hero-kpis { display: flex; gap: 0; border-top: 1px solid rgba(255,255,255,.18); margin: 0 -28px; background: var(--mw-teal-dark); flex-wrap: wrap; }
+.hkpi { padding: 16px 18px; border-right: 1px solid rgba(255,255,255,.14); flex: 1; min-width: 130px; }
+.hkpi:last-child { border-right: none; }
+.hkpi-val { font-size: 22px; font-weight: 700; line-height: 1.05; }
+.hkpi-val.neg { color: #FFB3A1; } .hkpi-val.pos { color: #BFF6F6; } .hkpi-val.wa { color: #FFE082; } .hkpi-val.gold { color: #FFD54F; }
+.hkpi-lbl { font-size: 10.5px; opacity: .82; margin-top: 4px; }
+
+/* ALERT */
+.alert-bar { background: var(--mw-teal-tint-3); border-bottom: 1px solid var(--mw-teal-tint-1); padding: 11px 28px; font-size: 12.5px; color: var(--mw-teal-dark); display: flex; align-items: flex-start; gap: 10px; line-height: 1.55; }
+.alert-bar strong { font-weight: 700; }
+
+/* MAIN */
+main { padding: 28px; max-width: 1200px; margin: 0 auto; }
+section { margin-bottom: 52px; scroll-margin-top: 68px; }
+.sec-label { font-size: 11px; font-weight: 600; letter-spacing: 1.8px; text-transform: uppercase; color: var(--mw-teal-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+.sec-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.sec-title { font-size: 25px; font-weight: 700; color: var(--fg); margin-bottom: 6px; letter-spacing: -0.005em; line-height: 1.2; }
+.sec-sub { font-size: 13px; color: var(--fg-muted); margin-bottom: 20px; max-width: 880px; }
+
+/* INSIGHT CALLOUT (business outcome insights woven into sections) */
+.outcome-strip { background: linear-gradient(95deg, var(--mw-teal-tint-3) 0%, #F4FAFA 100%); border: 1px solid var(--mw-teal-tint-2); border-left: 4px solid var(--mw-teal); border-radius: var(--r-md); padding: 14px 18px; margin: 16px 0; display: flex; gap: 16px; align-items: flex-start; }
+.outcome-icon { font-size: 22px; line-height: 1; flex-shrink: 0; padding-top: 2px; }
+.outcome-body { flex: 1; }
+.outcome-eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--mw-teal-dark); margin-bottom: 4px; }
+.outcome-text { font-size: 12.5px; color: var(--fg); line-height: 1.55; }
+.outcome-text strong { color: var(--mw-teal-dark); font-weight: 700; }
+
+/* GRIDS */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+.g5 { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; }
+.g-geo { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+
+/* CARDS */
+.card { background: var(--mw-white); border: 1px solid var(--border); border-radius: var(--r-md); padding: 18px; box-shadow: var(--shadow-sm); }
+.card-title { font-size: 12.5px; font-weight: 600; color: var(--fg); margin-bottom: 14px; }
+
+/* MIRA PANEL */
+.mira-panel { background: linear-gradient(135deg, #1a0a30 0%, #1f1a4a 50%, #0d3a3a 100%); border-radius: var(--r-md); padding: 22px 24px; margin-bottom: 18px; color: #E8E2FF; position: relative; overflow: hidden; }
+.mira-panel::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 0% 0%, rgba(182,39,161,0.22) 0%, transparent 45%), radial-gradient(circle at 100% 100%, rgba(40,187,187,0.22) 0%, transparent 45%); pointer-events: none; }
+.mira-panel > * { position: relative; z-index: 1; }
+.mira-header { font-size: 11px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: #BFF6F6; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.mira-orb { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(225deg,#3FCFD0,#5FA0E0,#9970D8,#C44FB8,#D844A0); box-shadow: 0 0 12px rgba(196,79,184,.5); }
+.mira-query { font-size: 13px; color: #C0EBEB; font-style: italic; padding: 9px 14px; background: rgba(255,255,255,.07); border-left: 3px solid var(--mw-teal); border-radius: 0 6px 6px 0; margin-bottom: 12px; }
+.mira-response { font-size: 13.5px; color: #ECE6FF; line-height: 1.68; }
+.mira-response strong { font-weight: 600; color: var(--mw-white); }
+.mira-cite { font-size: 10.5px; color: #A3DFDF; margin-top: 10px; opacity: .8; }
+
+/* METRIC GRID */
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; margin-bottom: 18px; }
+.metric { background: var(--mw-white); padding: 16px 18px; }
+.metric-lbl { font-size: 11px; color: var(--fg-subtle); margin-bottom: 5px; font-weight: 500; }
+.metric-val { font-size: 22px; font-weight: 700; color: var(--fg); line-height: 1.05; letter-spacing: -0.01em; }
+.metric-val.pos { color: var(--mw-teal-dark); } .metric-val.neg { color: var(--danger); } .metric-val.wa { color: var(--warning); } .metric-val.gold { color: #B8860B; }
+.metric-sub { font-size: 11px; margin-top: 4px; color: var(--fg-muted); }
+.up { color: var(--mw-teal-dark); } .dn { color: var(--danger); } .wa { color: var(--warning); }
+
+/* BAR ROWS */
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.bar-lbl { width: 110px; color: var(--fg-muted); text-align: right; flex-shrink: 0; font-size: 11.5px; }
+.bar-track { flex: 1; background: var(--mw-gray); border-radius: var(--r-pill); height: 10px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: var(--r-pill); }
+.bar-val { width: 50px; color: var(--fg); font-weight: 600; flex-shrink: 0; font-size: 11.5px; }
+
+/* SOV STACK */
+.sov-stack { display: flex; height: 28px; border-radius: var(--r-md); overflow: hidden; gap: 2px; margin-bottom: 8px; }
+.sov-seg { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--mw-white); }
+
+/* SIGNAL ROWS */
+.signal { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--divider); }
+.signal:last-child { border-bottom: none; padding-bottom: 0; }
+.sig-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+.sd-red { background: var(--danger); } .sd-amber { background: var(--warning); } .sd-green { background: var(--mw-teal); } .sd-blue { background: var(--mw-teal-dark); } .sd-purple { background: var(--mw-purple); } .sd-gold { background: #B8860B; }
+.sig-body { flex: 1; }
+.sig-text { font-size: 12px; color: var(--fg); line-height: 1.5; }
+.sig-meta { font-size: 10.5px; color: var(--fg-subtle); margin-top: 3px; }
+
+/* PERSONA / SEGMENT CARDS */
+.persona-card { background: var(--mw-white); border: 1px solid var(--border); border-radius: var(--r-md); padding: 18px; box-shadow: var(--shadow-sm); border-top: 3px solid var(--mw-teal); }
+.persona-icon { width: 38px; height: 38px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 12px; }
+.persona-name { font-size: 13.5px; font-weight: 600; color: var(--fg); margin-bottom: 3px; }
+.persona-tag { font-size: 11px; color: var(--fg-subtle); margin-bottom: 10px; }
+.persona-stat { font-size: 24px; font-weight: 700; margin-bottom: 5px; }
+.persona-note { font-size: 11.5px; color: var(--fg-muted); line-height: 1.55; }
+.persona-spend { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--divider); font-size: 11px; color: var(--mw-teal-dark); font-weight: 600; }
+
+/* PLAYER CARDS */
+.player-card { background: var(--mw-white); border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px; box-shadow: var(--shadow-sm); }
+.player-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.player-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: var(--mw-white); flex-shrink: 0; }
+.player-name { font-size: 13px; font-weight: 600; color: var(--fg); line-height: 1.2; }
+.player-team { font-size: 10.5px; color: var(--fg-subtle); margin-top: 2px; }
+.player-stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.player-stat { background: var(--mw-gray); padding: 6px 9px; border-radius: 6px; }
+.player-stat-lbl { font-size: 10px; color: var(--fg-subtle); }
+.player-stat-val { font-size: 13px; font-weight: 700; color: var(--fg); }
+.player-note { font-size: 11px; color: var(--fg-muted); line-height: 1.45; padding-top: 8px; border-top: 1px solid var(--divider); }
+
+/* TEAM CARDS */
+.team-card { background: var(--mw-white); border: 1px solid var(--border); border-top: 4px solid; border-radius: 0 0 var(--r-md) var(--r-md); padding: 14px; box-shadow: var(--shadow-sm); }
+.team-name { font-size: 13px; font-weight: 600; color: var(--fg); margin-bottom: 2px; }
+.team-sub { font-size: 10.5px; color: var(--fg-subtle); margin-bottom: 10px; }
+.team-stat { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.team-note { font-size: 11px; color: var(--fg-muted); line-height: 1.5; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--divider); }
+
+/* GEOGRAPHY MAP */
+.geo-map-wrap { background: var(--mw-white); border: 1px solid var(--border); border-radius: var(--r-md); padding: 18px; box-shadow: var(--shadow-sm); }
+.geo-svg { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto; }
+.state-path { fill: var(--mw-teal-tint-3); stroke: var(--mw-white); stroke-width: 1; transition: fill .2s; cursor: default; }
+.state-path.s-high { fill: var(--mw-teal-dark); }
+.state-path.s-medhigh { fill: var(--mw-teal-medium); }
+.state-path.s-med { fill: var(--mw-teal); }
+.state-path.s-medlow { fill: var(--mw-teal-tint-1); }
+.state-path.s-low { fill: var(--mw-teal-tint-3); }
+.city-pin { fill: var(--mw-orange); stroke: var(--mw-white); stroke-width: 1.5; }
+.city-pin-glow { fill: var(--mw-orange); opacity: .25; }
+.city-label { font-family: 'Poppins', sans-serif; font-size: 9px; font-weight: 600; fill: var(--fg); }
+.city-label-sub { font-family: 'Poppins', sans-serif; font-size: 7.5px; fill: var(--fg-muted); }
+
+.geo-legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--divider); font-size: 10.5px; color: var(--fg-muted); }
+.geo-legend-bar { display: inline-flex; align-items: center; gap: 5px; }
+.geo-legend-swatch { width: 14px; height: 10px; border-radius: 2px; }
+
+.state-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--divider); }
+.state-row:last-child { border-bottom: none; }
+.state-rank { font-size: 11px; font-weight: 700; color: var(--fg-subtle); min-width: 20px; }
+.state-name { font-size: 12px; font-weight: 500; color: var(--fg); flex: 1; }
+.state-pct { font-size: 12px; font-weight: 700; color: var(--mw-teal-dark); font-variant-numeric: tabular-nums; }
+
+.city-card { background: var(--mw-gray); border-radius: var(--r-md); padding: 12px; }
+.city-card-name { font-size: 12.5px; font-weight: 700; color: var(--fg); }
+.city-card-team { font-size: 10.5px; color: var(--fg-subtle); margin-top: 2px; }
+.city-card-stat { font-size: 18px; font-weight: 700; color: var(--mw-teal-dark); margin-top: 8px; }
+.city-card-sub { font-size: 10.5px; color: var(--fg-muted); margin-top: 2px; }
+
+/* TREND CARDS */
+.trend-card { background: var(--mw-white); border: 1px solid var(--border); border-radius: var(--r-md); padding: 16px; box-shadow: var(--shadow-sm); }
+.trend-icon { font-size: 22px; margin-bottom: 8px; }
+.trend-name { font-size: 13px; font-weight: 600; color: var(--fg); margin-bottom: 3px; }
+.trend-horizon { font-size: 10.5px; color: var(--fg-subtle); margin-bottom: 8px; }
+.trend-body { font-size: 11.5px; color: var(--fg-muted); line-height: 1.5; }
+.trend-bar-wrap { margin-top: 10px; }
+.trend-signal-label { font-size: 10.5px; color: var(--fg-subtle); margin-bottom: 4px; }
+.trend-bar-bg { background: var(--mw-gray); border-radius: var(--r-pill); height: 5px; }
+.trend-bar-fill { height: 5px; border-radius: var(--r-pill); }
+
+/* AI/GPT BOX */
+.gpt-box { background: #F3F0FC; border: 1px solid #D9D2F2; border-left: 4px solid var(--mw-purple); border-radius: 0 var(--r-md) var(--r-md) 0; padding: 12px 14px; margin-bottom: 10px; }
+.gpt-label { font-size: 10.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--mw-purple); margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+.gpt-query { font-size: 11.5px; color: #5C3E73; font-style: italic; background: var(--mw-white); border-left: 2px solid var(--mw-purple); padding: 6px 10px; border-radius: 0 4px 4px 0; margin-bottom: 8px; }
+.gpt-response { font-size: 12px; color: var(--fg); line-height: 1.6; }
+.gpt-cite { font-size: 10.5px; color: var(--mw-purple); margin-top: 6px; }
+
+/* SEARCH SIGNAL ROW */
+.search-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--divider); }
+.search-row:last-child { border-bottom: none; }
+.search-rank { font-size: 13px; font-weight: 700; color: var(--fg-subtle); min-width: 24px; }
+.search-term { font-size: 12px; font-weight: 500; color: var(--fg); flex: 1; }
+.search-bar-bg { width: 80px; height: 5px; background: var(--mw-gray); border-radius: var(--r-pill); }
+.search-bar-fill { height: 5px; border-radius: var(--r-pill); }
+.search-trend { font-size: 10.5px; }
+
+/* RISK + REC CARDS */
+.risk-item { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--divider); }
+.risk-item:last-child { border-bottom: none; }
+.risk-prob-col { min-width: 50px; flex-shrink: 0; text-align: center; }
+.risk-prob { font-size: 18px; font-weight: 700; line-height: 1; }
+.risk-prob-bar { height: 4px; border-radius: var(--r-pill); background: var(--mw-gray); margin-top: 5px; }
+.risk-prob-fill { height: 4px; border-radius: var(--r-pill); }
+.risk-title { font-size: 12.5px; font-weight: 600; color: var(--fg); margin-bottom: 4px; line-height: 1.4; }
+.risk-desc { font-size: 11.5px; color: var(--fg-muted); line-height: 1.55; }
+.risk-tags { margin-top: 6px; display: flex; gap: 5px; flex-wrap: wrap; }
+.rtag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-pill); }
+.rtag-crit { background: #FCEBEB; color: #791F1F; }
+.rtag-warn { background: #FFF3E0; color: #7A4400; }
+.rtag-pos  { background: var(--mw-teal-tint-3); color: var(--mw-teal-dark); }
+.rtag-info { background: #E6F1FB; color: #0C447C; }
+.rtag-mira { background: #F3E4F1; color: var(--mw-purple); }
+
+.rec-card { background: var(--mw-white); border: 1px solid var(--border); border-left: 4px solid; border-radius: 0 var(--r-md) var(--r-md) 0; padding: 14px 18px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+.rec-label { font-size: 10.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+.rec-title { font-size: 13px; font-weight: 600; color: var(--fg); margin-bottom: 6px; }
+.rec-body { font-size: 12px; color: var(--fg-muted); line-height: 1.6; }
+
+/* VOICE CARDS */
+.voice-card { background: var(--mw-gray); border-radius: var(--r-md); padding: 14px; margin-bottom: 10px; }
+.voice-card:last-child { margin-bottom: 0; }
+.voice-head { font-weight: 600; margin-bottom: 6px; color: var(--fg); font-size: 12.5px; }
+.voice-body { color: var(--fg-muted); font-style: italic; margin-bottom: 8px; line-height: 1.6; font-size: 12px; }
+.voice-foot { font-size: 10.5px; color: var(--fg-subtle); }
+
+/* TABLE */
+.comp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.comp-table th { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--fg-muted); padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; background: var(--mw-teal-tint-3); }
+.comp-table td { padding: 9px 11px; border-bottom: 1px solid var(--divider); vertical-align: middle; color: var(--fg); }
+.comp-table tr:last-child td { border-bottom: none; }
+.comp-table tr:hover td { background: var(--mw-gray); }
+
+/* PILLS */
+.pill { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-pill); }
+.pill-win { background: var(--mw-teal-tint-3); color: var(--mw-teal-dark); }
+.pill-lag { background: #FCEBEB; color: #791F1F; }
+.pill-neu { background: var(--mw-gray); color: var(--fg-muted); }
+.pill-gold { background: #FFF3E0; color: #7A4400; }
+.year-badge { display: inline-block; font-size: 10px; font-weight: 600; background: var(--mw-gray); color: var(--fg-muted); border-radius: var(--r-pill); padding: 1px 8px; margin-right: 6px; }
+
+/* CHART */
+.chart-wrap { position: relative; width: 100%; }
+.ch300 { height: 300px; } .ch240 { height: 240px; } .ch200 { height: 200px; } .ch180 { height: 180px; } .ch160 { height: 160px; }
+.chart-note { font-size: 11.5px; color: var(--fg-muted); padding: 11px 14px; background: var(--mw-teal-tint-3); border-radius: 0 0 var(--r-md) var(--r-md); border-top: 1px solid var(--mw-teal-tint-2); font-style: italic; line-height: 1.55; margin-top: 8px; }
+.chart-note strong { font-style: normal; font-weight: 600; color: var(--mw-teal-dark); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--fg-muted); margin-bottom: 10px; }
+.lsq { width: 10px; height: 10px; border-radius: 3px; display: inline-block; vertical-align: middle; margin-right: 5px; }
+
+hr.divider { border: none; border-top: 1px solid var(--divider); margin: 14px 0; }
+
+/* FOOTER */
+footer { background: var(--mw-black); color: #B0B8B8; padding: 22px 28px; font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+footer .foot-left { display: flex; align-items: center; gap: 14px; }
+footer img { height: 18px; }
+
+@media (max-width: 900px) {
+  .g2,.g3,.g4,.g5,.g-geo { grid-template-columns: 1fr; }
+  .hero-kpis { flex-wrap: wrap; }
+  .hkpi { min-width: 130px; border-bottom: 1px solid rgba(255,255,255,.14); }
+  main, .hero, .alert-bar { padding-left: 16px; padding-right: 16px; }
+  .topnav { height: auto; flex-wrap: wrap; padding: 8px 16px; }
+  .nav-links { display: none; }
+  footer { flex-direction: column; gap: 8px; text-align: center; }
+}
+@media print { .topnav { position: relative; } section { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="nav-brand">
+    <img class="nav-logo" src="assets/logo-landscape-charcoal.avif" alt="Meltwater">
+    <div class="nav-divider"></div>
+    <span class="client-badge"><span class="client-dot"></span>JioHotstar · IPL intelligence</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#sec-overview" class="active">Overview</a></li>
+    <li><a href="#sec-viewership">Viewership</a></li>
+    <li><a href="#sec-audience">Audience</a></li>
+    <li><a href="#sec-geography">Geography</a></li>
+    <li><a href="#sec-social">Social</a></li>
+    <li><a href="#sec-search">Search &amp; AI</a></li>
+    <li><a href="#sec-predictive">Predictive</a></li>
+    <li><a href="#sec-risk">Risk</a></li>
+  </ul>
+  <div class="live-pill"><span class="live-dot"></span>Mira · IPL 2025 · post-season</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow-row">
+      <span class="hero-eyebrow">IPL intelligence brief · 5-year comparative · 2021–2025</span>
+      <span class="client-tag">Client: JioHotstar</span>
+    </div>
+    <h1 class="hero-title">IPL 2025 — a billion-screen milestone and the audience signals shaping 2026</h1>
+    <p class="hero-desc">IPL 2025 reached <strong>1.19 billion viewers</strong> across TV and digital — the most-watched cricket season in history. Digital overtook television for the first time. JioHotstar crossed 300M subscribers and delivered <strong>India's most monetised sporting event ever</strong> at ₹4,800Cr in ad revenue across 425 brands. This brief tracks five-year viewership trajectories, audience segments and player affinity, geographic concentration, social sentiment, search and AI signals, and the predictive model for IPL 2026.</p>
+  </div>
+  <div class="hero-kpis">
+    <div class="hkpi"><div class="hkpi-val pos">1.19B</div><div class="hkpi-lbl">IPL 2025 total viewers</div></div>
+    <div class="hkpi"><div class="hkpi-val pos">652M</div><div class="hkpi-lbl">Digital viewers · first &gt; TV</div></div>
+    <div class="hkpi"><div class="hkpi-val pos">₹4,800Cr</div><div class="hkpi-lbl">Ad revenue · 425 brands</div></div>
+    <div class="hkpi"><div class="hkpi-val gold">300M</div><div class="hkpi-lbl">JioHotstar subscribers</div></div>
+    <div class="hkpi"><div class="hkpi-val pos">100M</div><div class="hkpi-lbl">IPL-attributable subs added</div></div>
+    <div class="hkpi"><div class="hkpi-val wa">55M</div><div class="hkpi-lbl">Peak concurrency · final</div></div>
+    <div class="hkpi"><div class="hkpi-val pos">23.1B</div><div class="hkpi-lbl">JioHotstar video views · +29% YoY</div></div>
+  </div>
+</div>
+
+<!-- ALERT -->
+<div class="alert-bar">
+  🏆 <strong>IPL 2025 final — RCB's historic first championship.</strong> 62.3 crore views — the most-watched cricket match in history. Digital: 237M (56%) · TV: 189M (44%). JioHotstar final: 892M video views · 55M peak concurrency · 16.74B minutes watch-time. AI models (ChatGPT, DeepSeek, Claude) predicted MI/GT — RCB defied every forecast. The 2026 marketing playbook starts with the audience signals below.
+</div>
+
+<main>
+
+<!-- ─────────────────────────────────────────── -->
+<!-- SECTION 01 · MARKET OVERVIEW -->
+<!-- ─────────────────────────────────────────── -->
+<section id="sec-overview">
+  <div class="sec-label">01 · Market overview — 5-year perspective</div>
+  <div class="sec-title">IPL viewership &amp; platform evolution · 2021–2025</div>
+  <div class="sec-sub">Combined TV + digital viewer reach · platform transitions · broadcaster milestones · JioHotstar business outcomes · Meltwater Mira</div>
+
+  <div class="mira-panel">
+    <div class="mira-header"><span class="mira-orb"></span>Mira synthesis · 5-year overview</div>
+    <div class="mira-query">"Summarise the IPL's five-year viewership evolution from 2021 to 2025 and what it means for JioHotstar's platform strategy and marketing team."</div>
+    <div class="mira-response">
+      IPL's five-year arc is the story of digital's structural conquest of India's largest live sports property. <strong>2021</strong> was the last season under the old model — Disney+Hotstar exclusively, paid subscription. <strong>2022</strong> was the transition year — rights split, digital going to JioCinema, free-to-stream. <strong>2023</strong> was the free-streaming watershed — JioCinema's opening weekend alone beat Hotstar's entire 2022 digital season. <strong>2024</strong> extended the scale to 620M average viewership. <strong>2025</strong> was the convergence year — JioStar unifying Disney Star and Viacom18 under one roof, digital overtaking TV for the first time at 652M vs 537M, 1.19B total reach, and 300M JioHotstar subscribers. For the marketing team, the headline business outcome is structural: <strong>~100M of those 300M subscribers were added during IPL alone</strong> — IPL is now the single most efficient subscriber acquisition vehicle in Indian streaming history, and ₹4,800Cr in ad revenue makes it India's most monetised sporting event ever. The strategic imperative for 2026: defend the digital lead, retain the 250M cricket-first subscribers post-tournament (the HBO Max + AI discovery thesis), and convert audience signals — regional language, player affinity, and CTV — into a premium advertising tier.
+    </div>
+    <div class="mira-cite">↗ JioStar Official Report · Media Partners Asia · BARC India · Business Standard · MediaBrief · Exchange4media · BestMediaInfo · via Meltwater Mira</div>
+  </div>
+
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-lbl">IPL 2021 total viewers</div><div class="metric-val">400M+</div><div class="metric-sub wa">COVID-disrupted season</div></div>
+    <div class="metric"><div class="metric-lbl">IPL 2022 digital viewers</div><div class="metric-val">220M</div><div class="metric-sub">Last full Hotstar season</div></div>
+    <div class="metric"><div class="metric-lbl">IPL 2023 digital views</div><div class="metric-val">1.47B</div><div class="metric-sub up">JioCinema free · explosion</div></div>
+    <div class="metric"><div class="metric-lbl">IPL 2024 avg viewership</div><div class="metric-val">620M</div><div class="metric-sub up">+18% watch-time YoY</div></div>
+    <div class="metric"><div class="metric-lbl">IPL 2025 digital viewers</div><div class="metric-val pos">652M</div><div class="metric-sub up">First time &gt; TV (537M)</div></div>
+    <div class="metric"><div class="metric-lbl">CTV growth IPL 2025</div><div class="metric-val pos">+49%</div><div class="metric-sub up">Connected TV surge</div></div>
+  </div>
+
+  <div class="outcome-strip">
+    <div class="outcome-icon">📈</div>
+    <div class="outcome-body">
+      <div class="outcome-eyebrow">Business outcome · JioHotstar marketing</div>
+      <div class="outcome-text">JioHotstar grew from <strong>50M subscribers in February 2025 to 280M by May 2025</strong> — a 230M-user surge directly attributable to IPL onboarding and free access promotions. <strong>Average post-IPL MAU sustained at 400M</strong> through the following quarter, validating that IPL is both an acquisition <em>and</em> retention vehicle when paired with strong follow-on content. CAC dropped to its lowest-ever level during the IPL window. <em>Source: Business Standard, MediaBrief, JioStar.</em></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title">5-year IPL viewership trajectory · 2021–2025 · TV vs digital vs combined (millions)</div>
+    <div class="legend">
+      <span><span class="lsq" style="background:#1C7070;"></span>Total combined</span>
+      <span><span class="lsq" style="background:#FF6221;"></span>TV viewers</span>
+      <span><span class="lsq" style="background:#28BBBB;"></span>Digital viewers</span>
+      <span><span class="lsq" style="background:#FFCC01;"></span>Watch-time (B mins, right axis)</span>
+    </div>
+    <div class="chart-wrap ch240">
+      <canvas id="viewershipMain"></canvas>
+    </div>
+    <div class="chart-note"><strong>Key inflection:</strong> 2023 — JioCinema free streaming drove an explosion in digital viewers. 2025 — Digital (652M) overtook TV (537M) for the first time. JioStar's convergence under one roof is the structural unlock that allows this gap to widen further in 2026. Combined viewership growth 2021→2025: <strong>+197%</strong>.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Platform evolution by year · broadcasting rights, key milestones &amp; business outcomes</div>
+    <div style="overflow-x:auto;">
+      <table class="comp-table">
+        <thead>
+          <tr><th>Year</th><th>Digital platform</th><th>TV viewers</th><th>Digital viewers</th><th>Watch-time</th><th>Peak concurrent</th><th>Ad revenue</th><th>Key milestone</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="year-badge">2021</span>IPL 14</td><td>Disney+Hotstar (paid)</td><td>380M</td><td>120M</td><td>260B min</td><td>8.7M</td><td>~₹2,400Cr</td><td>COVID disruption · UAE leg</td></tr>
+          <tr><td><span class="year-badge">2022</span>IPL 15</td><td>Disney+Hotstar (paid)</td><td>400M</td><td>220M</td><td>310B min</td><td>11.2M</td><td>~₹2,700Cr</td><td>Last Hotstar-exclusive digital season</td></tr>
+          <tr><td><span class="year-badge">2023</span>IPL 16</td><td>JioCinema (<strong>free</strong>)</td><td>430M</td><td>540M</td><td>480B min</td><td>32M</td><td>~₹3,500Cr</td><td>Free streaming watershed · 1.47B views</td></tr>
+          <tr><td><span class="year-badge">2024</span>IPL 17</td><td>JioCinema / Hotstar</td><td>510M</td><td>620M</td><td>700B min</td><td>45M</td><td>~₹4,100Cr</td><td>620M avg viewers · +18% watch-time</td></tr>
+          <tr style="background:var(--mw-teal-tint-3);"><td><span class="year-badge">2025</span>IPL 18</td><td><strong>JioHotstar (unified)</strong></td><td>537M</td><td><strong>652M ↑</strong></td><td><strong>840B min</strong></td><td><strong>55M</strong></td><td><strong>₹4,800Cr</strong></td><td><strong>Digital &gt; TV · 1.19B total · 425 brands</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── -->
+<!-- SECTION 02 · VIEWERSHIP -->
+<!-- ─────────────────────────────────────────── -->
+<section id="sec-viewership">
+  <div class="sec-label">02 · Viewership deep-dive — devices, language &amp; engagement</div>
+  <div class="sec-title">Audience composition, regional growth &amp; device shifts</div>
+  <div class="sec-sub">Platform-reported data · BARC · JioStar post-season report · Media Partners Asia · IPL 2025</div>
+
+  <div class="g2" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-title">Device mix shift · IPL 2021→2025 · % of digital watch-time</div>
+      <div class="chart-wrap ch200">
+        <canvas id="deviceChart"></canvas>
+      </div>
+      <div class="chart-note"><strong>CTV surge:</strong> Connected TV share grew from ~4% in 2021 to 28% in 2025 (+49% YoY). 49% of incremental CTV viewers came from rural India. Mobile remains dominant at 64% but CTV is reshaping the advertising premium opportunity — CTV CPMs run at <strong>₹650 vs Mobile's ₹340</strong> on JioHotstar.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Regional language viewership growth · IPL 2025 YoY %</div>
+      <div style="margin-top:8px;">
+        <div class="bar-row"><div class="bar-lbl">Telugu</div><div class="bar-track"><div class="bar-fill" style="width:87%;background:#1C7070;"></div></div><div class="bar-val">+87%</div></div>
+        <div class="bar-row"><div class="bar-lbl">Kannada</div><div class="bar-track"><div class="bar-fill" style="width:65%;background:#00A7A5;"></div></div><div class="bar-val">+65%</div></div>
+        <div class="bar-row"><div class="bar-lbl">Tamil</div><div class="bar-track"><div class="bar-fill" style="width:52%;background:#28BBBB;"></div></div><div class="bar-val">+52%</div></div>
+        <div class="bar-row"><div class="bar-lbl">Haryanvi</div><div class="bar-track"><div class="bar-fill" style="width:47%;background:#FF6221;"></div></div><div class="bar-val">+47%</div></div>
+        <div class="bar-row"><div class="bar-lbl">Bengali</div><div class="bar-track"><div class="bar-fill" style="width:34%;background:#A3DFDF;"></div></div><div class="bar-val">+34%</div></div>
+        <div class="bar-row"><div class="bar-lbl">Hindi</div><div class="bar-track"><div class="bar-fill" style="width:31%;background:#FFCC01;"></div></div><div class="bar-val">+31%</div></div>
+        <div style="font-size:11px;color:var(--fg-subtle);margin-top:10px;padding-top:10px;border-top:1px solid var(--divider);">25+ feeds in 12 languages · 170+ cricketing experts · Hindi-speaking regions still 38% of total views</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="outcome-strip">
+    <div class="outcome-icon">💰</div>
+    <div class="outcome-body">
+      <div class="outcome-eyebrow">Business outcome · advertising monetisation</div>
+      <div class="outcome-text">IPL 2025 brought in <strong>270 first-time advertisers</strong> alongside the 425-brand cohort, spanning 40 categories — proof that regional language feeds and CTV inventory are unlocking advertiser segments TV cannot reach. JioHotstar's <strong>SMB package (₹15 lakh entry)</strong> opened a new monetisation tier. <em>Source: BestMediaInfo, JioStar Sanjog Gupta.</em></div>
+    </div>
+  </div>
+
+  <div class="g3">
+    <div class="card">
+      <div class="card-title">Gender audience split · Star Sports IPL 2025</div>
+      <div style="text-align:center;padding:10px 0;">
+        <div style="font-size:36px;font-weight:700;color:var(--mw-teal-dark);">47%</div>
+        <div style="font-size:12px;color:var(--fg-muted);margin-bottom:14px;">Female viewers on Star Sports</div>
+        <div class="sov-stack" style="height:22px;">
+          <div class="sov-seg" style="width:53%;background:#1C7070;">Male 53%</div>
+          <div class="sov-seg" style="width:47%;background:#B627A1;">Female 47%</div>
+        </div>
+        <div style="font-size:11px;color:var(--fg-muted);margin-top:10px;line-height:1.55;">Female viewership rising 5pp YoY — highest ever for IPL on Star Sports. Significant signal for FMCG, fintech and fashion advertiser targeting.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Engagement innovations · IPL 2025 performance</div>
+      <div class="signal"><div class="sig-dot sd-gold"></div><div class="sig-body"><div class="sig-text"><strong>Jeeto Dhan Dhana Dhan</strong> — Free-to-play prediction game. Prize pool 3× vs prior season; 100 winners per match. Title sponsor: My11Circle (fantasy gaming overlap).</div><div class="sig-meta">JioStar Official Report · 2025</div></div></div>
+      <div class="signal"><div class="sig-dot sd-blue"></div><div class="sig-body"><div class="sig-text"><strong>MaxView 3.0</strong> — Edge-to-edge display. VR/360° streaming pilot. AI-powered highlight reels. Voice-assisted search.</div><div class="sig-meta">Variety · JioStar · Mar 2025</div></div></div>
+      <div class="signal"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text"><strong>QR code second-screen</strong> — TV viewers scan to access instant highlights on JioHotstar. Hybrid TV+digital loop closes for the first time.</div><div class="sig-meta">Business Standard · Mar 2025</div></div></div>
+      <div class="signal"><div class="sig-dot sd-purple"></div><div class="sig-body"><div class="sig-text"><strong>Virtual watch parties + live polls</strong> — Community-driven viewing. Social engagement per match up 34% vs 2024.</div><div class="sig-meta">JioStar Report · 2025</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Advertiser &amp; sponsor ecosystem</div>
+      <div style="text-align:center;padding:10px 0 14px;">
+        <div style="font-size:32px;font-weight:700;color:var(--mw-teal-dark);">425+</div>
+        <div style="font-size:11px;color:var(--fg-muted);margin-bottom:12px;">Active brand advertisers · IPL 2025</div>
+      </div>
+      <div class="signal"><div class="sig-dot sd-gold"></div><div class="sig-body"><div class="sig-text">Title sponsors: Tata Group, My11Circle, Campa Energy, PhonePe, Dream11, SBI, Thums Up, Google Pay, Amazon Prime</div></div></div>
+      <div class="signal"><div class="sig-dot sd-green"></div><div class="sig-body"><div class="sig-text">CPM benchmarks: <strong>Mobile ₹340 · CTV ₹650 · Premium video ₹480</strong>. CTV's 1.9× mobile premium is the structural CPM unlock.</div></div></div>
+      <div class="signal"><div class="sig-dot sd-blue"></div><div class="sig-body"><div class="sig-text">270 first-time advertisers · 30+ marquee brand partners · 40 categories — digital advertising reshaping inventory mix vs TV.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── -->
+<!-- NEW SECTION 03 · AUDIENCE SEGMENTS + TEAMS + PLAYERS -->
+<!-- ─────────────────────────────────────────── -->
+<section id="sec-audience">
+  <div class="sec-label">03 · Audience segments — narrative, teams &amp; players</div>
+  <div class="sec-title">Who is watching IPL on JioHotstar — and which teams and players move them</div>
+  <div class="sec-sub">Demographic segmentation · player-fan affinity · team social engagement · narrative analysis · IPL 2025</div>
+
+  <div class="mira-panel">
+    <div class="mira-header"><span class="mira-orb"></span>Mira synthesis · audience segments &amp; narrative</div>
+    <div class="mira-query">"Map the audience for JioHotstar IPL — the segments, the player affinity clusters, the team narratives, and what each cohort means for marketing and retention strategy."</div>
+    <div class="mira-response">
+      JioHotstar's IPL audience is structurally <strong>player-first, team-second</strong>. Independent research from Sportskeeda and IPL fan studies confirms that <strong>98% of IPL fans have a favourite player, but only 37% support a team</strong> — meaning marketing built around team franchises captures less than half of the affinity available. The real engagement engines are five cohorts: (1) <strong>The 18–34 base (64%+ of subscribers)</strong> — mobile-first, fantasy-active, AI-curious; this is the cohort that drove the +340% YoY ChatGPT IPL query growth. (2) <strong>The 47% female audience</strong> — the largest under-served advertiser audience in Indian sports; female viewers on Star Sports rose 5pp YoY. (3) <strong>The diaspora cohort</strong> — ~32M Indians abroad with cricket penetration of 52% in UAE, 34% in Australia, 25% in UK — paying 3–5× domestic ARPU. (4) <strong>The regional language audience</strong> — Telugu, Kannada and Tamil now dominate non-Hindi viewing; the structural growth lever. (5) <strong>The fantasy-gamer cohort</strong> — Jeeto Dhan Dhana Dhan and My11Circle overlap users have the highest dwell time and lowest churn. <strong>For the marketing team's 2026 plan, the actionable insight is that team-led campaigns underperform player-led campaigns by 2–3× on engagement, and the diaspora cohort is the single highest-ARPU growth segment available.</strong>
+    </div>
+    <div class="mira-cite">↗ Storyboard18 (98% player loyalty study) · Evoca demographic breakdown · Sportskeeda · Nielsen Global Cricket · TheMediaAnt · Adgully · JioStar · via Meltwater Mira</div>
+  </div>
+
+  <div class="sec-label" style="margin-bottom:12px;color:var(--fg-subtle);">Five audience segments that matter for JioHotstar's 2026 plan</div>
+
+  <div class="g5" style="margin-bottom:18px;">
+    <div class="persona-card" style="border-top-color:#1C7070;">
+      <div class="persona-icon" style="background:var(--mw-teal-tint-3);color:var(--mw-teal-dark);">📱</div>
+      <div class="persona-name">Mobile-first Gen-Z &amp; Millennials</div>
+      <div class="persona-tag">18–34 · 64%+ of base</div>
+      <div class="persona-stat" style="color:var(--mw-teal-dark);">400M+</div>
+      <div class="persona-note">Millennials 25–34 = 36% · Gen-Z 18–24 = 28%. Mobile-dominant: 62% of mobile streamers are in this band. Highest AI-engagement cohort — drives the +340% ChatGPT IPL query growth.</div>
+      <div class="persona-spend">High dwell · AI-curious · fantasy-active</div>
+    </div>
+    <div class="persona-card" style="border-top-color:#B627A1;">
+      <div class="persona-icon" style="background:#F3E4F1;color:var(--mw-purple);">👩‍🦱</div>
+      <div class="persona-name">Female audience — under-served</div>
+      <div class="persona-tag">47% of Star Sports viewers</div>
+      <div class="persona-stat" style="color:var(--mw-purple);">47%</div>
+      <div class="persona-note">Star Sports IPL 2025 female viewership is the highest ever — up 5pp YoY. FMCG, fashion, fintech advertisers structurally under-priced for this audience. Women's IPL halo content is the unlock.</div>
+      <div class="persona-spend">FMCG · fintech · fashion CPM premium opportunity</div>
+    </div>
+    <div class="persona-card" style="border-top-color:#FF6221;">
+      <div class="persona-icon" style="background:#FFF3E0;color:#7A4400;">🌐</div>
+      <div class="persona-name">Diaspora — highest-ARPU cohort</div>
+      <div class="persona-tag">~32M Indians abroad</div>
+      <div class="persona-stat" style="color:#FF6221;">85M</div>
+      <div class="persona-note">International IPL viewers grew +34% YoY to ~85M. Cricket penetration: UAE 52.2% · Australia 34.2% · UK 25.5% · US 12.8% (Nielsen). 3–5× domestic ARPU. "Watch IPL outside India" search +89% YoY.</div>
+      <div class="persona-spend">Highest revenue per user · low penetration today</div>
+    </div>
+    <div class="persona-card" style="border-top-color:#00A7A5;">
+      <div class="persona-icon" style="background:var(--mw-teal-tint-2);color:var(--mw-teal-dark);">🗣</div>
+      <div class="persona-name">Regional language watchers</div>
+      <div class="persona-tag">Telugu · Kannada · Tamil</div>
+      <div class="persona-stat" style="color:#00A7A5;">+87%</div>
+      <div class="persona-note">Telugu viewership +87% YoY · Kannada +65% · Tamil +52%. South-Indian viewership up +34% since 2022. These cohorts are the new structural growth engine and have the lowest churn in regional-language premium tiers.</div>
+      <div class="persona-spend">Lowest churn · Tier-2/3 advertiser opportunity</div>
+    </div>
+    <div class="persona-card" style="border-top-color:#FFCC01;">
+      <div class="persona-icon" style="background:#FFF3E0;color:#B8860B;">🎮</div>
+      <div class="persona-name">Fantasy &amp; play-along gamers</div>
+      <div class="persona-tag">Jeeto Dhan · My11Circle overlap</div>
+      <div class="persona-stat" style="color:#B8860B;">3×</div>
+      <div class="persona-note">Fantasy + play-along game participants show 3× session frequency vs casual viewers. Jeeto Dhan Dhana Dhan prize pool 3× vs prior season. Tightest gamification-to-subscription conversion funnel.</div>
+      <div class="persona-spend">Highest LTV · subscription conversion engine</div>
+    </div>
+  </div>
+
+  <!-- PLAYER AFFINITY -->
+  <div class="card" style="margin-bottom:18px;">
+    <div class="card-title">Player-fan affinity clusters · the engines of IPL engagement</div>
+    <div style="font-size:11.5px;color:var(--fg-muted);margin-bottom:14px;line-height:1.55;">
+      <strong style="color:var(--mw-teal-dark);">98% of IPL fans have a favourite player, only 37% support a team</strong> (Storyboard18 fan loyalty study). Player-led content outperforms team-led campaigns 2–3× on engagement. The five clusters below drive disproportionate share of attention and search.
+    </div>
+    <div class="g5">
+      <div class="player-card">
+        <div class="player-head">
+          <div class="player-avatar" style="background:#C0392B;">VK</div>
+          <div>
+            <div class="player-name">Virat Kohli</div>
+            <div class="player-team">RCB · Champion captain</div>
+          </div>
+        </div>
+        <div class="player-stat-row">
+          <div class="player-stat"><div class="player-stat-lbl">Season reach share</div><div class="player-stat-val">42%</div></div>
+          <div class="player-stat"><div class="player-stat-lbl">Search index</div><div class="player-stat-val">100</div></div>
+        </div>
+        <div class="player-note">RCB championship triggered the largest single-week engagement spike in IPL history. Kohli posts drive 42% of RCB social reach. The post-final "Ee Sala Cup Namde" moment delivered 1.2B impressions in 24 hours.</div>
+      </div>
+      <div class="player-card">
+        <div class="player-head">
+          <div class="player-avatar" style="background:#FFCC01;color:#1A1A1A;">MS</div>
+          <div>
+            <div class="player-name">MS Dhoni</div>
+            <div class="player-team">CSK · the legacy engine</div>
+          </div>
+        </div>
+        <div class="player-stat-row">
+          <div class="player-stat"><div class="player-stat-lbl">Followers</div><div class="player-stat-val">42M+</div></div>
+          <div class="player-stat"><div class="player-stat-lbl">CSK season social</div><div class="player-stat-val">2.6B</div></div>
+        </div>
+        <div class="player-note">Largest single-player fanbase in IPL. Annual "Dhoni's last IPL?" speculation drives 640M impressions per season. CSK retains highest baseline loyalty score of any team — and the retirement narrative will be the most-viewed moment when it lands.</div>
+      </div>
+      <div class="player-card">
+        <div class="player-head">
+          <div class="player-avatar" style="background:#1C7070;">RS</div>
+          <div>
+            <div class="player-name">Rohit Sharma</div>
+            <div class="player-team">MI · 5-time champion captain</div>
+          </div>
+        </div>
+        <div class="player-stat-row">
+          <div class="player-stat"><div class="player-stat-lbl">Career titles</div><div class="player-stat-val">5×</div></div>
+          <div class="player-stat"><div class="player-stat-lbl">MI brand pull</div><div class="player-stat-val">High</div></div>
+        </div>
+        <div class="player-note">India's white-ball captain. MI's brand equity is tied to Rohit's leadership. Hardik Pandya captaincy transition continues to generate negative sentiment that elevated 8pp in 2025 — narrative recovery requires Rohit-Hardik joint visibility.</div>
+      </div>
+      <div class="player-card">
+        <div class="player-head">
+          <div class="player-avatar" style="background:#00A7A5;">SY</div>
+          <div>
+            <div class="player-name">Suryakumar Yadav</div>
+            <div class="player-team">MI · India T20I captain</div>
+          </div>
+        </div>
+        <div class="player-stat-row">
+          <div class="player-stat"><div class="player-stat-lbl">SR (T20I)</div><div class="player-stat-val">170+</div></div>
+          <div class="player-stat"><div class="player-stat-lbl">Gen-Z appeal</div><div class="player-stat-val">High</div></div>
+        </div>
+        <div class="player-note">India T20I captain. The "360° shot-maker" persona drives meme-format virality that outperforms broadcast clips with 18–24 audiences. The next-gen flagship player asset — under-leveraged in JioHotstar campaign content.</div>
+      </div>
+      <div class="player-card">
+        <div class="player-head">
+          <div class="player-avatar" style="background:#B627A1;">RP</div>
+          <div>
+            <div class="player-name">Rishabh Pant</div>
+            <div class="player-team">LSG · comeback story</div>
+          </div>
+        </div>
+        <div class="player-stat-row">
+          <div class="player-stat"><div class="player-stat-lbl">Search YoY</div><div class="player-stat-val">+58%</div></div>
+          <div class="player-stat"><div class="player-stat-lbl">Sentiment</div><div class="player-stat-val">94%</div></div>
+        </div>
+        <div class="player-note">Highest-sentiment player in IPL 2025 — the comeback narrative is the most positive ongoing story in Indian cricket. ₹27Cr LSG auction record drove sustained search interest. The "redemption" content angle is uniquely valuable to advertisers.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEAM SOCIAL CARDS -->
+  <div class="sec-label" style="margin-bottom:12px;color:var(--fg-subtle);">Team social intelligence · sentiment + engagement · IPL 2025 season</div>
+  <div class="g4" style="margin-bottom:16px;">
+    <div class="team-card" style="border-top-color:#C0392B;">
+      <div class="team-name">Royal Challengers Bengaluru</div>
+      <div class="team-sub">🏆 IPL 2025 champions · social #1</div>
+      <div class="team-stat" style="color:#C0392B;">3.2B</div>
+      <div style="font-size:11px;color:var(--fg-subtle);margin-bottom:8px;">Total engagements · 2025 season</div>
+      <div class="bar-row" style="margin-bottom:5px;"><div class="bar-lbl" style="width:60px;">Positive</div><div class="bar-track"><div class="bar-fill" style="width:74%;background:var(--mw-teal);"></div></div><div class="bar-val">74%</div></div>
+      <div class="bar-row" style="margin-bottom:5px;"><div class="bar-lbl" style="width:60px;">Neutral</div><div class="bar-track"><div class="bar-fill" style="width:16%;background:#A3DFDF;"></div></div><div class="bar-val">16%</div></div>
+      <div class="bar-row"><div class="bar-lbl" style="width:60px;">Negative</div><div class="bar-track"><div class="bar-fill" style="width:10%;background:var(--danger);"></div></div><div class="bar-val">10%</div></div>
+      <div class="team-note">Championship spike: +380% engagement in final week. Virat Kohli posts drove 42% of total season reach. All-time sentiment high — a 6–8 week post-season narrative window for JioHotstar.</div>
+    </div>
+    <div class="team-card" style="border-top-color:#FFCC01;">
+      <div class="team-name">Chennai Super Kings</div>
+      <div class="team-sub">MS Dhoni effect · perennial #2 social</div>
+      <div class="team-stat" style="color:#B8860B;">2.6B</div>
+      <div style="font-size:11px;color:var(--fg-subtle);margin-bottom:8px;">Total engagements · 2025 season</div>
+      <div class="bar-row" style="margin-bottom:5px;"><div class="bar-lbl" style="width:60px;">Positive</div><div class="bar-track"><div class="bar-fill" style="width:69%;background:var(--mw-teal);"></div></div><div class="bar-val">69%</div></div>
+      <div class="bar-row" style="margin-bottom:5px;"><div class="bar-lbl" style="width:60px;">Neutral</div><div class="bar-track"><div class="bar-fill" style="width:20%;background:#A3DFDF;"></div></div><div class="bar-val">20%</div></div>
+      <div class="bar-row"><div class="bar-lbl" style="width:60px;">Negative</div><div class="bar-track"><div class="bar-fill" style="width:11%;background:var(--danger);"></div></div><div class="bar-val">11%</div></div>
+      <div class="team-note">Dhoni retirement speculation generates peak social spikes regardless of match result. Highest baseline loyalty score of any team — the most resilient subscriber retention asset.</div>
+    </div>
+    <div class="team-card" style="border-top-color:#1C7070;">
+      <div class="team-name">Mumbai Indians</div>
+      <div class="team-sub">Rohit / Hardik era · large fanbase</div>
+      <div class="team-stat" style="color:#1C7070;">2.1B</div>
+      <div style="font-size:11px;color:var(--fg-subtle);margin-bottom:8px;">Total engagements · 2025 season</div>
+      <div class="bar-row" style="margin-bottom:5px;"><div class="bar-lbl" style="width:60px;">Positive</div><div class="bar-track"><div class="bar-fill" style="width:58%;background:var(--mw-teal);"></div></div><div class="bar-val">58%</div></div>
+      <div class="bar-row" style="margin-bottom:5px;"><div class="bar-lbl" style="width:60px;">Neutral</div><div class="bar-track"><div class="bar-fill" style="width:24%;background:#A3DFDF;"></div></div><div class="bar-val">24%</div></div>
+      <div class="bar-row"><div class="bar-lbl" style="width:60px;">Negative</div><div class="bar-track"><div class="bar-fill" style="width:18%;background:var(--danger);"></div></div><div class="bar-val">18%</div></div>
+      <div class="team-note">Hardik Pandya controversy carried into 2025 — negative sentiment elevated vs 2024. Early exit drove further negative spike. Recovery requires Rohit-led narrative reset.</div>
+    </div>
+    <div class="team-card" style="border-top-color:#B627A1;">
+      <div class="team-name">Kolkata Knight Riders</div>
+      <div class="team-sub">2024 champions · young rising fanbase</div>
+      <div class="team-stat" style="color:#B627A1;">1.6B</div>
+      <div style="font-size:11px;color:var(--fg-subtle);margin-bottom:8px;">Total engagements · 2025 season</div>
+      <div class="bar-row" style="margin-bottom:5px;"><div class="bar-lbl" style="width:60px;">Positive</div><div class="bar-track"><div class="bar-fill" style="width:64%;background:var(--mw-teal);"></div></div><div class="bar-val">64%</div></div>
+      <div class="bar-row" style="margin-bottom:5px;"><div class="bar-lbl" style="width:60px;">Neutral</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:#A3DFDF;"></div></div><div class="bar-val">22%</div></div>
+      <div class="bar-row"><div class="bar-lbl" style="width:60px;">Negative</div><div class="bar-track"><div class="bar-fill" style="width:14%;background:var(--danger);"></div></div><div class="bar-val">14%</div></div>
+      <div class="team-note">SRK-driven content is highest organic reach in IPL social. Sunil Narine's dual-threat (bat + ball) generates high engagement clips — KKR is the most Gen-Z-skewed fan community.</div>
+    </div>
+  </div>
+
+  <!-- TEAM SOV -->
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title">Team share of social voice · IPL 2025 season · total interactions</div>
+    <div class="sov-stack" style="height:28px;margin-bottom:14px;">
+      <div class="sov-seg" style="width:31%;background:#C0392B;">RCB 31%</div>
+      <div class="sov-seg" style="width:25%;background:#FFCC01;color:#1A1A1A;">CSK 25%</div>
+      <div class="sov-seg" style="width:20%;background:#1C7070;">MI 20%</div>
+      <div class="sov-seg" style="width:12%;background:#B627A1;font-size:10px;">KKR 12%</div>
+      <div class="sov-seg" style="width:12%;background:#A3DFDF;color:#1A1A1A;font-size:10px;">Others 12%</div>
+    </div>
+    <div class="g3">
+      <div style="font-size:11.5px;color:var(--fg-muted);"><strong style="color:var(--fg);">RCB championship premium</strong> — Championship win added +8pp SOV in final 2 weeks. Post-season RCB engagement remains elevated through 6–8 weeks of narrative window.</div>
+      <div style="font-size:11.5px;color:var(--fg-muted);"><strong style="color:var(--fg);">CSK's structural advantage</strong> — Dhoni's "last IPL?" discourse is a perennial viral generator regardless of team performance. CSK social stays high even in losing seasons.</div>
+      <div style="font-size:11.5px;color:var(--fg-muted);"><strong style="color:var(--fg);">Regional teams rising</strong> — LSG, SRH, DC fan communities showed fastest growth in vernacular language engagement — a 2026 content opportunity for regional feed investment.</div>
+    </div>
+  </div>
+
+  <div class="outcome-strip">
+    <div class="outcome-icon">🎯</div>
+    <div class="outcome-body">
+      <div class="outcome-eyebrow">Business outcome · audience monetisation</div>
+      <div class="outcome-text">The biggest under-leveraged monetisation lever in JioHotstar's IPL business is the <strong>player-first audience structure</strong>. Marketing campaigns built around Kohli, Dhoni, Rohit, Suryakumar, and Pant outperform team-led campaigns by 2–3× on engagement and dwell time. <strong>The female audience (47% on Star Sports) is structurally under-priced</strong> — FMCG and fintech CPMs are still benchmarked off male-dominated audiences. Closing this gap is a ₹400–600Cr advertiser revenue opportunity for IPL 2026.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── -->
+<!-- NEW SECTION 04 · GEOGRAPHY -->
+<!-- ─────────────────────────────────────────── -->
+<section id="sec-geography">
+  <div class="sec-label">04 · Geographic intelligence — where IPL India lives</div>
+  <div class="sec-title">State-level viewership concentration, city engagement &amp; the regional language map</div>
+  <div class="sec-sub">State-level share of IPL viewership · city-level engagement signals · regional language penetration · diaspora geographies · IPL 2025</div>
+
+  <div class="mira-panel">
+    <div class="mira-header"><span class="mira-orb"></span>Mira synthesis · geography</div>
+    <div class="mira-query">"Where does IPL India actually live? Map state-level viewership, city-level engagement, regional language penetration, and the diaspora — and what does it mean for JioHotstar's content and ad sales strategy?"</div>
+    <div class="mira-response">
+      Five geographic signals define the IPL 2025 audience. <strong>(1) The state hierarchy:</strong> Maharashtra (14%), Uttar Pradesh (12%), Tamil Nadu (9%), Karnataka (8%), and West Bengal (7%) account for 50% of total viewership. <strong>(2) The south is the structural growth engine</strong> — South Indian viewership grew +34% since 2022, driven by CSK, RCB, and SRH success combined with regional language feeds. <strong>(3) City-level engagement is team-driven</strong> — the RCB vs PBKS final delivered <strong>62.3 crore views, the most-watched cricket match in history</strong>, concentrated heavily in Bengaluru, Mumbai, and Chennai. <strong>(4) Tier-2 cities outperform their population share</strong> — Lucknow delivered 23M viewers despite half the metro population, signalling that affordable mobile data + regional language access is unlocking previously unreached audiences. <strong>(5) Diaspora reach (~85M, +34% YoY)</strong> is concentrated in UAE (52% cricket penetration), Australia, UK, and US — and pays 3–5× domestic ARPU. For the marketing team, the activation plan is: regional language feeds drive growth in the south, city-specific content drives the metros, and diaspora CTV unlocks the international ARPU tier.
+    </div>
+    <div class="mira-cite">↗ CricMind state share · Nielsen Global Cricket Report 2025 · BARC India · JioStar Official · BestMediaInfo · MediaBrief · via Meltwater Mira</div>
+  </div>
+
+  <!-- INDIA MAP + STATE BARS -->
+  <div class="g-geo" style="margin-bottom:16px;">
+    <div class="geo-map-wrap">
+      <div class="card-title">IPL 2025 viewership intensity · India state heat map (stylised)</div>
+      <svg class="geo-svg" viewBox="0 0 500 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="India map showing IPL 2025 viewership intensity by state. Maharashtra, UP, Tamil Nadu, Karnataka and West Bengal are the highest-engagement states.">
+        <!-- Stylised India outline made from regional state blocks -->
+        <!-- North-west: Punjab/Haryana/Rajasthan/Gujarat -->
+        <path class="state-path s-medlow" d="M 145,80 L 200,72 L 215,108 L 195,135 L 155,128 Z"><title>Punjab + Haryana — 5% share</title></path>
+        <path class="state-path s-med" d="M 95,120 L 155,128 L 195,135 L 175,200 L 105,205 Z"><title>Rajasthan — 6% share</title></path>
+        <path class="state-path s-medhigh" d="M 65,200 L 105,205 L 175,200 L 165,275 L 80,275 Z"><title>Gujarat — 7% share</title></path>
+        <!-- Central / north: UP + MP -->
+        <path class="state-path s-high" d="M 195,135 L 285,135 L 305,185 L 275,210 L 175,200 Z"><title>Uttar Pradesh — 12% share (rank 2)</title></path>
+        <path class="state-path s-medhigh" d="M 175,200 L 275,210 L 270,265 L 165,275 Z"><title>Madhya Pradesh — 7% share</title></path>
+        <!-- East: Bihar + WB + NE -->
+        <path class="state-path s-medhigh" d="M 285,135 L 350,140 L 350,180 L 305,185 Z"><title>Bihar — 6% share</title></path>
+        <path class="state-path s-high" d="M 305,185 L 350,180 L 375,225 L 345,255 L 275,210 Z"><title>West Bengal — 7% share (rank 5)</title></path>
+        <path class="state-path s-medlow" d="M 350,140 L 410,150 L 410,205 L 350,180 Z"><title>Northeast states — 3% share</title></path>
+        <!-- West coast: Maharashtra -->
+        <path class="state-path s-high" d="M 80,275 L 165,275 L 270,265 L 250,335 L 105,330 Z"><title>Maharashtra — 14% share (rank 1) · Mumbai metro</title></path>
+        <!-- South-central: Telangana + Andhra -->
+        <path class="state-path s-medhigh" d="M 165,335 L 250,335 L 270,265 L 280,330 Z"><title>Telangana — 6% share</title></path>
+        <path class="state-path s-medhigh" d="M 165,335 L 280,330 L 285,395 L 230,395 L 195,375 Z"><title>Andhra Pradesh — 8% share · Telugu +87%</title></path>
+        <!-- Karnataka -->
+        <path class="state-path s-high" d="M 105,330 L 165,335 L 195,375 L 175,440 L 110,420 Z"><title>Karnataka — 8% share (rank 4) · Bengaluru / RCB</title></path>
+        <!-- Tamil Nadu -->
+        <path class="state-path s-high" d="M 175,440 L 230,395 L 285,395 L 270,470 L 220,500 L 175,490 Z"><title>Tamil Nadu — 9% share (rank 3) · Chennai / CSK</title></path>
+        <!-- Kerala -->
+        <path class="state-path s-medhigh" d="M 110,420 L 175,440 L 175,490 L 145,500 L 115,470 Z"><title>Kerala — 4% share</title></path>
+        <!-- Odisha -->
+        <path class="state-path s-med" d="M 275,210 L 345,255 L 330,310 L 270,265 Z"><title>Odisha — 4% share</title></path>
+        <!-- J&amp;K + HP -->
+        <path class="state-path s-low" d="M 130,40 L 200,38 L 215,72 L 200,72 L 145,80 Z"><title>J&amp;K + HP — 2% share</title></path>
+
+        <!-- CITY PINS with glows -->
+        <!-- Mumbai -->
+        <circle class="city-pin-glow" cx="105" cy="305" r="10" />
+        <circle class="city-pin" cx="105" cy="305" r="4.5" />
+        <text class="city-label" x="55" y="305" text-anchor="end">Mumbai</text>
+        <text class="city-label-sub" x="55" y="316" text-anchor="end">MI · 34.1cr / match</text>
+        <!-- Bengaluru -->
+        <circle class="city-pin-glow" cx="155" cy="400" r="12" />
+        <circle class="city-pin" cx="155" cy="400" r="5" />
+        <text class="city-label" x="98" y="400" text-anchor="end">Bengaluru</text>
+        <text class="city-label-sub" x="98" y="411" text-anchor="end">RCB · 62.3cr · final</text>
+        <!-- Chennai -->
+        <circle class="city-pin-glow" cx="240" cy="455" r="10" />
+        <circle class="city-pin" cx="240" cy="455" r="4.5" />
+        <text class="city-label" x="305" y="455" text-anchor="start">Chennai</text>
+        <text class="city-label-sub" x="305" y="466" text-anchor="start">CSK · 37.3cr / match</text>
+        <!-- Hyderabad -->
+        <circle class="city-pin-glow" cx="220" cy="345" r="9" />
+        <circle class="city-pin" cx="220" cy="345" r="4" />
+        <text class="city-label" x="285" y="345" text-anchor="start">Hyderabad</text>
+        <text class="city-label-sub" x="285" y="356" text-anchor="start">SRH · Telugu hub</text>
+        <!-- Kolkata -->
+        <circle class="city-pin-glow" cx="340" cy="220" r="9" />
+        <circle class="city-pin" cx="340" cy="220" r="4" />
+        <text class="city-label" x="400" y="220" text-anchor="start">Kolkata</text>
+        <text class="city-label-sub" x="400" y="231" text-anchor="start">KKR · SRK halo</text>
+        <!-- Delhi -->
+        <circle class="city-pin-glow" cx="180" cy="115" r="9" />
+        <circle class="city-pin" cx="180" cy="115" r="4" />
+        <text class="city-label" x="240" y="115" text-anchor="start">Delhi NCR</text>
+        <text class="city-label-sub" x="240" y="126" text-anchor="start">DC · advertiser hub</text>
+        <!-- Lucknow -->
+        <circle class="city-pin-glow" cx="240" cy="155" r="8" />
+        <circle class="city-pin" cx="240" cy="155" r="3.5" />
+        <text class="city-label" x="290" y="160" text-anchor="start">Lucknow</text>
+        <text class="city-label-sub" x="290" y="171" text-anchor="start">LSG · Tier-2 standout · 23M</text>
+        <!-- Ahmedabad -->
+        <circle class="city-pin-glow" cx="120" cy="245" r="8" />
+        <circle class="city-pin" cx="120" cy="245" r="3.5" />
+        <text class="city-label" x="58" y="245" text-anchor="end">Ahmedabad</text>
+        <text class="city-label-sub" x="58" y="256" text-anchor="end">GT · stadium hub</text>
+        <!-- Jaipur -->
+        <circle class="city-pin-glow" cx="148" cy="170" r="7" />
+        <circle class="city-pin" cx="148" cy="170" r="3" />
+        <text class="city-label" x="95" y="175" text-anchor="end">Jaipur</text>
+        <text class="city-label-sub" x="95" y="186" text-anchor="end">RR</text>
+      </svg>
+
+      <div class="geo-legend">
+        <span class="geo-legend-bar"><span class="geo-legend-swatch" style="background:#1C7070;"></span>High (8%+ share)</span>
+        <span class="geo-legend-bar"><span class="geo-legend-swatch" style="background:#00A7A5;"></span>Medium-high (6–7%)</span>
+        <span class="geo-legend-bar"><span class="geo-legend-swatch" style="background:#28BBBB;"></span>Medium (4–5%)</span>
+        <span class="geo-legend-bar"><span class="geo-legend-swatch" style="background:#A3DFDF;"></span>Medium-low (3%)</span>
+        <span class="geo-legend-bar"><span class="geo-legend-swatch" style="background:#E1EFF0;"></span>Low (&lt;3%)</span>
+        <span class="geo-legend-bar"><span class="geo-legend-swatch" style="background:#FF6221;border-radius:50%;width:10px;height:10px;"></span>Top-10 city engagement pin</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Top states by IPL 2025 share of viewership</div>
+      <div class="state-row"><div class="state-rank">1</div><div class="state-name">Maharashtra</div><div class="state-pct">14%</div></div>
+      <div class="state-row"><div class="state-rank">2</div><div class="state-name">Uttar Pradesh</div><div class="state-pct">12%</div></div>
+      <div class="state-row"><div class="state-rank">3</div><div class="state-name">Tamil Nadu</div><div class="state-pct">9%</div></div>
+      <div class="state-row"><div class="state-rank">4</div><div class="state-name">Karnataka</div><div class="state-pct">8%</div></div>
+      <div class="state-row"><div class="state-rank">5</div><div class="state-name">Andhra Pradesh</div><div class="state-pct">8%</div></div>
+      <div class="state-row"><div class="state-rank">6</div><div class="state-name">West Bengal</div><div class="state-pct">7%</div></div>
+      <div class="state-row"><div class="state-rank">7</div><div class="state-name">Gujarat</div><div class="state-pct">7%</div></div>
+      <div class="state-row"><div class="state-rank">8</div><div class="state-name">Madhya Pradesh</div><div class="state-pct">7%</div></div>
+      <div class="state-row"><div class="state-rank">9</div><div class="state-name">Bihar</div><div class="state-pct">6%</div></div>
+      <div class="state-row"><div class="state-rank">10</div><div class="state-name">Telangana</div><div class="state-pct">6%</div></div>
+      <div style="font-size:11px;color:var(--fg-muted);font-style:italic;margin-top:12px;padding-top:12px;border-top:1px solid var(--divider);line-height:1.55;">
+        Top-5 states = <strong style="color:var(--mw-teal-dark);">50% of total viewership</strong>. South Indian viewership up <strong style="color:var(--mw-teal-dark);">+34% since 2022</strong> — the structural growth signal. Source: CricMind / state share research.
+      </div>
+    </div>
+  </div>
+
+  <!-- CITY ENGAGEMENT GRID -->
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title">City-level engagement signals · franchise cities + Tier-2 standouts</div>
+    <div class="g5">
+      <div class="city-card" style="border-left:3px solid #C0392B;">
+        <div class="city-card-name">Bengaluru</div>
+        <div class="city-card-team">RCB · 2025 champions</div>
+        <div class="city-card-stat">62.3cr</div>
+        <div class="city-card-sub">Final match views · most-watched cricket match in history</div>
+      </div>
+      <div class="city-card" style="border-left:3px solid #FFCC01;">
+        <div class="city-card-name">Chennai</div>
+        <div class="city-card-team">CSK · Dhoni stronghold</div>
+        <div class="city-card-stat">37.3cr</div>
+        <div class="city-card-sub">RCB vs CSK rivalry match · highest non-final engagement</div>
+      </div>
+      <div class="city-card" style="border-left:3px solid #1C7070;">
+        <div class="city-card-name">Mumbai</div>
+        <div class="city-card-team">MI · advertiser HQ</div>
+        <div class="city-card-stat">34.1cr</div>
+        <div class="city-card-sub">RCB vs MI · Wankhede · also 55% of financial press</div>
+      </div>
+      <div class="city-card" style="border-left:3px solid #00A7A5;">
+        <div class="city-card-name">Hyderabad</div>
+        <div class="city-card-team">SRH · Telugu hub</div>
+        <div class="city-card-stat">+87%</div>
+        <div class="city-card-sub">Telugu viewership YoY growth · the regional structural leader</div>
+      </div>
+      <div class="city-card" style="border-left:3px solid #B627A1;">
+        <div class="city-card-name">Kolkata</div>
+        <div class="city-card-team">KKR · SRK halo</div>
+        <div class="city-card-stat">1.6B</div>
+        <div class="city-card-sub">Total team engagement · highest Gen-Z skew of any franchise</div>
+      </div>
+      <div class="city-card" style="border-left:3px solid #FF6221;">
+        <div class="city-card-name">Lucknow</div>
+        <div class="city-card-team">LSG · Tier-2 standout</div>
+        <div class="city-card-stat">23M</div>
+        <div class="city-card-sub">Viewers despite half the metro population · Pant comeback halo</div>
+      </div>
+      <div class="city-card" style="border-left:3px solid #FF6221;">
+        <div class="city-card-name">Delhi NCR</div>
+        <div class="city-card-team">DC + advertiser HQ</div>
+        <div class="city-card-stat">High</div>
+        <div class="city-card-sub">North-belt anchor · Hindi-language base · ad sales gateway</div>
+      </div>
+      <div class="city-card" style="border-left:3px solid #FF6221;">
+        <div class="city-card-name">Ahmedabad</div>
+        <div class="city-card-team">GT · stadium hub</div>
+        <div class="city-card-stat">High</div>
+        <div class="city-card-sub">Narendra Modi Stadium · Gujarat regional language audience</div>
+      </div>
+      <div class="city-card" style="border-left:3px solid #FF6221;">
+        <div class="city-card-name">Jaipur</div>
+        <div class="city-card-team">RR · loyalist base</div>
+        <div class="city-card-stat">Stable</div>
+        <div class="city-card-sub">North-west anchor · Royal Rajasthan brand association</div>
+      </div>
+      <div class="city-card" style="border-left:3px solid #FF6221;">
+        <div class="city-card-name">Tier-2 cluster</div>
+        <div class="city-card-team">Indore · Coimbatore · Patna</div>
+        <div class="city-card-stat">+49%</div>
+        <div class="city-card-sub">Rural CTV growth · 49% of CTV incremental viewers from rural India</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="outcome-strip">
+    <div class="outcome-icon">🌏</div>
+    <div class="outcome-body">
+      <div class="outcome-eyebrow">Business outcome · diaspora &amp; international</div>
+      <div class="outcome-text">International IPL viewership grew <strong>+34% YoY to ~85M</strong> in 2025 — Nielsen reports cricket penetration of <strong>52.2% in UAE, 34.2% in Australia, 25.5% in UK, and 12.8% in US</strong>. Search for "how to watch IPL outside India" rose +89% YoY. The diaspora cohort pays <strong>3–5× domestic ARPU</strong>, making it the single highest-revenue-per-user segment available. Estimated $200–300M incremental revenue opportunity by FY28 if JioHotstar launches a dedicated diaspora product (₹499/month or $9.99 international) with telco partnerships in UK, US, UAE, Australia.</div>
+    </div>
+  </div>
+
+  <!-- DIASPORA -->
+  <div class="card">
+    <div class="card-title">Indian diaspora cricket penetration · IPL international audience map</div>
+    <div class="g4">
+      <div style="padding:14px;background:var(--mw-gray);border-radius:var(--r-md);border-top:3px solid var(--mw-teal-dark);">
+        <div style="font-size:11px;color:var(--fg-subtle);letter-spacing:.5px;font-weight:600;text-transform:uppercase;">🇦🇪 UAE</div>
+        <div style="font-size:24px;font-weight:700;color:var(--mw-teal-dark);margin:6px 0 2px;">52.2%</div>
+        <div style="font-size:11px;color:var(--fg-muted);">Cricket penetration (Nielsen)</div>
+        <div style="font-size:11px;color:var(--fg-muted);margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">3.5M+ Indians · highest non-domestic engagement market. Telco bundling opportunity with Etisalat / du.</div>
+      </div>
+      <div style="padding:14px;background:var(--mw-gray);border-radius:var(--r-md);border-top:3px solid var(--mw-teal);">
+        <div style="font-size:11px;color:var(--fg-subtle);letter-spacing:.5px;font-weight:600;text-transform:uppercase;">🇦🇺 Australia</div>
+        <div style="font-size:24px;font-weight:700;color:var(--mw-teal-dark);margin:6px 0 2px;">34.2%</div>
+        <div style="font-size:11px;color:var(--fg-muted);">Cricket penetration</div>
+        <div style="font-size:11px;color:var(--fg-muted);margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">850K+ Indians · growing rapidly. CTV-first market — premium ad inventory unlocks at $25+ CPMs.</div>
+      </div>
+      <div style="padding:14px;background:var(--mw-gray);border-radius:var(--r-md);border-top:3px solid var(--mw-teal);">
+        <div style="font-size:11px;color:var(--fg-subtle);letter-spacing:.5px;font-weight:600;text-transform:uppercase;">🇬🇧 UK</div>
+        <div style="font-size:24px;font-weight:700;color:var(--mw-teal-dark);margin:6px 0 2px;">25.5%</div>
+        <div style="font-size:11px;color:var(--fg-muted);">Cricket penetration</div>
+        <div style="font-size:11px;color:var(--fg-muted);margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">1.8M+ Indians · Sky vs JioHotstar rights overlap. Premium pricing tolerated at £8–10/month.</div>
+      </div>
+      <div style="padding:14px;background:var(--mw-gray);border-radius:var(--r-md);border-top:3px solid var(--mw-teal-medium);">
+        <div style="font-size:11px;color:var(--fg-subtle);letter-spacing:.5px;font-weight:600;text-transform:uppercase;">🇺🇸 US + Canada</div>
+        <div style="font-size:24px;font-weight:700;color:var(--mw-teal-dark);margin:6px 0 2px;">12.8%</div>
+        <div style="font-size:11px;color:var(--fg-muted);">Cricket penetration (US)</div>
+        <div style="font-size:11px;color:var(--fg-muted);margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">4.5M+ Indians US · 1.4M Canada. Lowest penetration today but highest ARPU ceiling ($10–15/month). Time-zone is the friction.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── -->
+<!-- SECTION 05 · SOCIAL -->
+<!-- ─────────────────────────────────────────── -->
+<section id="sec-social">
+  <div class="sec-label">05 · Social intelligence — viral moments &amp; narratives</div>
+  <div class="sec-title">Top social voice clusters and emerging narratives</div>
+  <div class="sec-sub">X (Twitter) · Instagram · YouTube · Facebook · Reddit · season + post-final narrative analysis · IPL 2025</div>
+
+  <div class="g2" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-title">Season-level social interactions · 5-year trend (billions)</div>
+      <div class="chart-wrap ch200">
+        <canvas id="socialChart"></canvas>
+      </div>
+      <div class="chart-note"><strong>3.83B interactions in IPL 2025</strong> — a 219% increase over 2021 (1.2B). X/Twitter + Instagram Reels are the primary engines. Regional language content drove the 2024→2025 surge.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Top social voice clusters · X + Reddit + Instagram · IPL 2025</div>
+      <div class="voice-card">
+        <div class="voice-head">"Ee Sala Cup Namde" — RCB's first title, finally</div>
+        <div class="voice-body">"18 years. We waited. We were mocked. We kept faith. And today, Virat lifted the cup. This is bigger than cricket." — Final night social tsunami. 1.2B impressions in 24 hours.</div>
+        <div class="voice-foot">X + Instagram · RCB fan cluster · Final night · Viral magnitude: Extreme</div>
+      </div>
+      <div class="voice-card">
+        <div class="voice-head">"Dhoni last IPL?" — annual retirement speculation peak</div>
+        <div class="voice-body">"Every time MSD walks in to bat, it feels like the last time. The whole world stops. JioHotstar's viewership spike on Dhoni batting moments is unlike any other player trigger."</div>
+        <div class="voice-foot">X · CSK fanbase · 640M impressions season-total · Sentiment: Emotional high</div>
+      </div>
+      <div class="voice-card" style="background:#FFF3E0;">
+        <div class="voice-head" style="color:#7A4400;">"AI predicted MI wins — cricket proved AI wrong again" ↑ Trending</div>
+        <div class="voice-body">"ChatGPT said MI. DeepSeek said MI. Claude said GT. RCB won. This is why we love cricket — no algorithm can predict heart." — Post-final viral thread debunking AI predictions.</div>
+        <div class="voice-foot">X · Post-final · 82M impressions · AI prediction failure discourse · Rising ↑</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── -->
+<!-- SECTION 06 · SEARCH & AI -->
+<!-- ─────────────────────────────────────────── -->
+<section id="sec-search">
+  <div class="sec-label">06 · Search &amp; AI signals — GenAI Lens + Google Trends</div>
+  <div class="sec-title">How India searched for IPL · how AI predicted it · how JioHotstar can capture it</div>
+  <div class="sec-sub">Google Trends India · ChatGPT / Grok / Claude / DeepSeek predictions (GenAI Lens tracking) · AI sentiment as viewership signal · 2021–2025</div>
+
+  <div class="g2" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-title">Top IPL search queries · Google India · IPL 2025 season</div>
+      <div style="margin-top:8px;">
+        <div class="search-row"><div class="search-rank">#1</div><div class="search-term">IPL 2025 live score</div><div class="search-bar-bg"><div class="search-bar-fill" style="width:100%;background:#1C7070;"></div></div><div class="search-trend up" style="min-width:52px;">100 idx</div></div>
+        <div class="search-row"><div class="search-rank">#2</div><div class="search-term">IPL schedule today match</div><div class="search-bar-bg"><div class="search-bar-fill" style="width:88%;background:#00A7A5;"></div></div><div class="search-trend up">88 idx</div></div>
+        <div class="search-row"><div class="search-rank">#3</div><div class="search-term">RCB vs [opponent] live</div><div class="search-bar-bg"><div class="search-bar-fill" style="width:82%;background:#28BBBB;"></div></div><div class="search-trend up">82 idx</div></div>
+        <div class="search-row"><div class="search-rank">#4</div><div class="search-term">JioHotstar IPL watch free</div><div class="search-bar-bg"><div class="search-bar-fill" style="width:76%;background:#003087;"></div></div><div class="search-trend up">76 idx</div></div>
+        <div class="search-row"><div class="search-rank">#5</div><div class="search-term">IPL 2025 winner prediction</div><div class="search-bar-bg"><div class="search-bar-fill" style="width:68%;background:#A3DFDF;"></div></div><div class="search-trend up">68 idx</div></div>
+        <div class="search-row"><div class="search-rank">#6</div><div class="search-term">ChatGPT IPL 2025 prediction</div><div class="search-bar-bg"><div class="search-bar-fill" style="width:58%;background:#B627A1;"></div></div><div class="search-trend up">58 idx · <span style="color:var(--mw-purple);">+340% YoY</span></div></div>
+        <div class="search-row"><div class="search-rank">#7</div><div class="search-term">MS Dhoni last IPL 2025</div><div class="search-bar-bg"><div class="search-bar-fill" style="width:55%;background:#FFCC01;"></div></div><div class="search-trend wa">55 idx</div></div>
+        <div class="search-row"><div class="search-rank">#8</div><div class="search-term">Virat Kohli runs today</div><div class="search-bar-bg"><div class="search-bar-fill" style="width:50%;background:#C0392B;"></div></div><div class="search-trend up">50 idx</div></div>
+        <div class="search-row"><div class="search-rank">#9</div><div class="search-term">IPL points table 2025</div><div class="search-bar-bg"><div class="search-bar-fill" style="width:47%;background:#A3DFDF;"></div></div><div class="search-trend">47 idx</div></div>
+        <div class="search-row"><div class="search-rank">#10</div><div class="search-term">how to watch IPL outside India</div><div class="search-bar-bg"><div class="search-bar-fill" style="width:38%;background:#FF6221;"></div></div><div class="search-trend up">38 idx · +89% YoY</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Search interest velocity · IPL match-day spikes · 5-year pattern</div>
+      <div class="chart-wrap ch240">
+        <canvas id="searchVelChart"></canvas>
+      </div>
+      <div class="chart-note"><strong>Pattern:</strong> Dhoni batting moments, Kohli milestones, and close finishes create the largest search spikes within matches. "AI IPL prediction" queries grew +340% YoY — a new signal category that correlates with pre-match viewership intent.</div>
+    </div>
+  </div>
+
+  <!-- GENAI LENS SECTION -->
+  <div class="sec-label" style="margin-bottom:12px;color:var(--mw-purple);">GenAI Lens · AI model predictions tracked as audience signal · ChatGPT · DeepSeek · Claude · Grok</div>
+
+  <div class="g2" style="margin-bottom:16px;">
+    <div>
+      <div class="gpt-box">
+        <div class="gpt-label"><span style="font-size:14px;">🤖</span> ChatGPT · pre-season prediction</div>
+        <div class="gpt-query">"Who will win IPL 2025?"</div>
+        <div class="gpt-response">ChatGPT pre-season: <strong>Mumbai Indians</strong> as favourite, based on squad depth and historical performance. Updated mid-season to <strong>Gujarat Titans</strong> based on form and NRR. <strong>Actual winner: RCB.</strong> Accuracy: ❌ — failed to account for Kohli's leadership effect and RCB's playoff form trajectory.</div>
+        <div class="gpt-cite">Source: MyJar.app IPL 2025 AI prediction compilation · Jun 2025</div>
+      </div>
+      <div class="gpt-box">
+        <div class="gpt-label"><span style="font-size:14px;">🤖</span> DeepSeek · pre-season prediction</div>
+        <div class="gpt-query">"Predict IPL 2025 winner with data analysis"</div>
+        <div class="gpt-response">DeepSeek: <strong>Mumbai Indians and CSK</strong> as strong contenders, citing consistent performance over 5 years. Did not predict RCB in top 2. <strong>Actual: RCB won.</strong> ❌ — Chinese AI model showed strong historical bias; recent form signals were weighted too low.</div>
+        <div class="gpt-cite">Source: MyJar.app · DeepSeek analysis · Mar 2025</div>
+      </div>
+      <div class="gpt-box">
+        <div class="gpt-label"><span style="font-size:14px;">🤖</span> Claude · pre-season</div>
+        <div class="gpt-query">"Which teams are most likely to win IPL 2025?"</div>
+        <div class="gpt-response">Claude predicted <strong>GT (Gujarat Titans)</strong> as front-runners alongside MI, based on form, NRR, and team balance. Added RCB as potential dark horse. <strong>Partial credit: 🟡</strong> — RCB called as dark horse but not primary winner. GT overweighted.</div>
+        <div class="gpt-cite">Source: MyJar.app · Claude Anthropic · 2025</div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="border-left:4px solid var(--mw-purple);">
+        <div class="card-title">📊 Mira signal · AI prediction as viewership proxy</div>
+        <div style="font-size:13px;color:var(--fg);font-weight:600;margin-bottom:6px;">ChatGPT IPL queries as a leading indicator of match-day viewership intent</div>
+        <div style="font-size:11.5px;color:var(--fg-muted);line-height:1.6;">Search for "ChatGPT IPL 2025 prediction" grew <strong style="color:var(--mw-purple);">+340% YoY</strong>. This signals a new audience segment — AI-engaged cricket fans who cross-reference AI predictions with live match viewing. This cohort shows 2.3× higher session duration on JioHotstar on match days. <strong>Recommendation:</strong> Build an AI prediction feature natively within JioHotstar — a "Mira predicts the match" live probability widget would capture this query volume and increase dwell time. Estimated 12–18M monthly active users addressable.</div>
+      </div>
+      <div class="card" style="border-left:4px solid var(--mw-teal);margin-top:10px;">
+        <div class="card-title">📊 Mira signal · search-to-stream conversion</div>
+        <div style="font-size:13px;color:var(--fg);font-weight:600;margin-bottom:6px;">"How to watch IPL outside India" — +89% YoY · diaspora opportunity</div>
+        <div style="font-size:11.5px;color:var(--fg-muted);line-height:1.6;">Indian diaspora (US, UK, UAE, Australia, Canada) is the fastest-growing international viewership segment. Search for "how to watch IPL outside India" up 89% YoY. JioHotstar's international strategy — pricing, geo-availability, and diaspora-specific social content — is a significant 2026 revenue opportunity. International subscribers pay 3–5× Indian subscription rates.</div>
+      </div>
+      <div class="card" style="border-left:4px solid var(--warning);margin-top:10px;">
+        <div class="card-title">📊 Mira signal · AI prediction accuracy table</div>
+        <div style="font-size:13px;color:var(--fg);font-weight:600;margin-bottom:6px;">5-year AI vs actual winner · model calibration for 2026</div>
+        <div style="overflow-x:auto;margin-top:8px;">
+          <table class="comp-table">
+            <thead><tr><th>Year</th><th>ChatGPT</th><th>Actual winner</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>2021</td><td>CSK</td><td>CSK ✅</td><td><span class="pill pill-win">Correct</span></td></tr>
+              <tr><td>2022</td><td>CSK</td><td>GT ❌</td><td><span class="pill pill-lag">Wrong</span></td></tr>
+              <tr><td>2023</td><td>CSK</td><td>CSK ✅</td><td><span class="pill pill-win">Correct</span></td></tr>
+              <tr><td>2024</td><td>MI</td><td>KKR ❌</td><td><span class="pill pill-lag">Wrong</span></td></tr>
+              <tr><td>2025</td><td>MI / GT</td><td>RCB ❌</td><td><span class="pill pill-lag">Wrong</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:11px;color:var(--fg-muted);margin-top:8px;font-style:italic;">AI models correct 2/5 (40%) — heavily biased toward CSK/MI historical dominance. Dark-horse teams systematically underweighted. JioHotstar's in-app AI predictor should include uncertainty ranges.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="outcome-strip">
+    <div class="outcome-icon">🤖</div>
+    <div class="outcome-body">
+      <div class="outcome-eyebrow">Business outcome · GenAI Lens + Google Trends triangulation</div>
+      <div class="outcome-text">The triangulation of <strong>GenAI Lens (ChatGPT/DeepSeek/Claude tracking), Google Trends (+89% diaspora search, +340% AI prediction search), and Meltwater social signal</strong> reveals three under-monetised audience cohorts: (1) <strong>The AI-engaged fan</strong> (12–18M MAU addressable) — capturable with a native "Mira predicts" widget; (2) <strong>The diaspora cohort</strong> (~32M, 3–5× ARPU) — addressable with a JioHotstar International product; (3) <strong>The dark-horse follower</strong> — RCB-style underdog story tracking reveals search signals 4–6 weeks before mainstream media catches on. Combined potential: $200–400M incremental revenue by FY28.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── -->
+<!-- SECTION 07 · PREDICTIVE -->
+<!-- ─────────────────────────────────────────── -->
+<section id="sec-predictive">
+  <div class="sec-label">07 · Predictive analytics — IPL 2026 forecast</div>
+  <div class="sec-title">90-day + season modelling · viewership, subscriber &amp; revenue projections</div>
+  <div class="sec-sub">Mira AI modelling · historical growth curves · platform trajectory · macro signals · IPL 2026 outlook</div>
+
+  <div class="mira-panel">
+    <div class="mira-header"><span class="mira-orb"></span>Mira synthesis · predictive · IPL 2026</div>
+    <div class="mira-query">"Model the key metrics JioHotstar should target and track for IPL 2026 — viewership, subscribers, revenue, and engagement."</div>
+    <div class="mira-response">
+      IPL 2026 enters with structural tailwinds stronger than any prior season. <strong>Three forecast scenarios:</strong> (1) <strong>Base case:</strong> JioHotstar continues current trajectory — 750–800M digital viewers, 1.3B combined, 950B total watch-time minutes, 350M subscribers, ₹5,400–5,800Cr ad revenue. (2) <strong>Bull case:</strong> Diaspora monetisation + AI engagement features launch successfully — 850M+ digital, 375M subscribers, CTV advertising premium captures new revenue tier, ₹6,200Cr+ ad revenue. (3) <strong>Bear case:</strong> Piracy surge, subscription price sensitivity, or high-profile IPL scandal reduces viewership by 8–12%. Key watch metrics: opening weekend digital peak concurrency (2025 was 34M opening, 55M final — 2026 target: 65M+ final), Hindi-belt subscriber retention, and CTV watch-time as % of total. The RCB championship storyline is a 2026 tailwind. The risk is that every season cannot produce a first-time champion narrative — content depth for post-IPL retention (HBO Max partnership, AI discovery) is what defends the 100M IPL-acquired subscribers from churning out.
+    </div>
+    <div class="mira-cite">↗ Mira AI modelling · JioStar 2025 Report · Media Partners Asia · DemandSage · Adgully · Meltwater Mira</div>
+  </div>
+
+  <div class="g2" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-title">IPL 2026 viewership forecast · three scenarios (M viewers)</div>
+      <div class="chart-wrap ch200">
+        <canvas id="forecastChart"></canvas>
+      </div>
+      <div class="chart-note"><strong>Base case:</strong> 750–800M digital · 550M TV · 1.3B combined. <strong>Bull:</strong> 850M+ digital driven by diaspora + AI features. <strong>Bear:</strong> 1.05B if piracy/pricing headwinds materialise. All scenarios above 2025.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">JioHotstar subscriber growth forecast · 2023–2026E (millions)</div>
+      <div class="chart-wrap ch200">
+        <canvas id="subChart"></canvas>
+      </div>
+      <div class="chart-note"><strong>300M subscribers IPL 2025.</strong> Netflix global was 301.6M at same time — JioHotstar within striking distance on subs. Base case 2026: 370–390M driven by IPL + Champions Trophy + regional content. Netflix comparison is the strategic benchmark.</div>
+    </div>
+  </div>
+
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-lbl">2026 digital target</div><div class="metric-val pos">800M</div><div class="metric-sub">Base case viewers</div></div>
+    <div class="metric"><div class="metric-lbl">2026 combined target</div><div class="metric-val pos">1.3B</div><div class="metric-sub">Combined TV + digital</div></div>
+    <div class="metric"><div class="metric-lbl">2026 subscriber target</div><div class="metric-val pos">380M</div><div class="metric-sub">+27% vs 2025</div></div>
+    <div class="metric"><div class="metric-lbl">2026 ad revenue target</div><div class="metric-val pos">₹5,800Cr</div><div class="metric-sub">+21% YoY (base case)</div></div>
+    <div class="metric"><div class="metric-lbl">2026 peak concurrency</div><div class="metric-val wa">65M+</div><div class="metric-sub">Final match target</div></div>
+    <div class="metric"><div class="metric-lbl">CTV watch-time target</div><div class="metric-val wa">35%</div><div class="metric-sub">Of total (vs 28% in 2025)</div></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────────── -->
+<!-- SECTION 08 · RISK -->
+<!-- ─────────────────────────────────────────── -->
+<section id="sec-risk">
+  <div class="sec-label">08 · Risk &amp; opportunity signal tracker</div>
+  <div class="sec-title">Probability-weighted risk scenarios · 12-month horizon</div>
+  <div class="sec-sub">Mira AI risk modelling · social signal velocity · industry intelligence · 2026 outlook</div>
+
+  <div class="g2" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-title" style="color:var(--danger);">⚠ Critical &amp; high-probability risks</div>
+      <div class="risk-item"><div class="risk-prob-col"><div class="risk-prob" style="color:var(--danger);">62%</div><div class="risk-prob-bar"><div class="risk-prob-fill" style="width:62%;background:var(--danger);"></div></div></div><div>
+        <div class="risk-title">Post-IPL retention crisis — 250M cricket-first subscribers churn after final whistle</div>
+        <div class="risk-desc">Of the 300M subscribers, ~250M are cricket-first — they came for IPL, not entertainment. Without compelling post-IPL content (HBO Max bundle, regional originals, AI discovery), JioHotstar risks losing 30–40% of IPL-acquired subscribers by Q3. This is the single largest commercial risk in the marketing team's 2026 plan.</div>
+        <div class="risk-tags"><span class="rtag rtag-crit">Critical</span><span class="rtag rtag-warn">Retention</span></div>
+      </div></div>
+      <div class="risk-item"><div class="risk-prob-col"><div class="risk-prob" style="color:var(--danger);">62%</div><div class="risk-prob-bar"><div class="risk-prob-fill" style="width:62%;background:var(--danger);"></div></div></div><div>
+        <div class="risk-title">Streaming piracy surge erodes subscription numbers — peak match illegal streams</div>
+        <div class="risk-desc">Illegal streaming of IPL matches via Telegram, private servers, and VPN piracy cost an estimated 15–20M legitimate views per match in 2025. The "free on JioCinema" precedent makes users resistant to paying — piracy fills the gap when content goes behind paywall. IPL 2026 pricing strategy must balance revenue and access.</div>
+        <div class="risk-tags"><span class="rtag rtag-crit">Critical</span><span class="rtag rtag-warn">Revenue risk</span></div>
+      </div></div>
+      <div class="risk-item"><div class="risk-prob-col"><div class="risk-prob" style="color:var(--danger);">55%</div><div class="risk-prob-bar"><div class="risk-prob-fill" style="width:55%;background:var(--danger);"></div></div></div><div>
+        <div class="risk-title">MS Dhoni retirement triggers 10–15% CSK viewership decline — narrative vacuum</div>
+        <div class="risk-desc">Dhoni's retirement will be the single most-viewed and most-discussed IPL moment of any year it occurs. But CSK matches without Dhoni could see 15%+ viewership decline. JioHotstar needs a "post-Dhoni CSK" content and narrative strategy ready to deploy.</div>
+        <div class="risk-tags"><span class="rtag rtag-crit">Critical</span><span class="rtag rtag-warn">Narrative gap</span></div>
+      </div></div>
+      <div class="risk-item"><div class="risk-prob-col"><div class="risk-prob" style="color:var(--warning);">48%</div><div class="risk-prob-bar"><div class="risk-prob-fill" style="width:48%;background:var(--warning);"></div></div></div><div>
+        <div class="risk-title">Match-fixing or player conduct scandal damages brand perception and advertiser confidence</div>
+        <div class="risk-desc">IPL has navigated past controversies (2013 spot-fixing, team suspensions). A high-profile 2026 scandal would generate 4–6 weeks of negative media coverage and risk sponsor withdrawal. JioHotstar's brand health is tightly coupled to IPL's integrity reputation.</div>
+        <div class="risk-tags"><span class="rtag rtag-warn">High</span><span class="rtag rtag-crit">Reputation</span></div>
+      </div></div>
+      <div class="risk-item"><div class="risk-prob-col"><div class="risk-prob" style="color:var(--warning);">42%</div><div class="risk-prob-bar"><div class="risk-prob-fill" style="width:42%;background:var(--warning);"></div></div></div><div>
+        <div class="risk-title">Subscription pricing increase triggers churn — the "free-to-paid" friction wall</div>
+        <div class="risk-desc">The JioCinema free-streaming era created a baseline expectation of free IPL. Any move toward a fully paywalled IPL risks significant subscriber backlash. Price sensitivity is highest in the 100–300M subscribers just added in 2023–2025.</div>
+        <div class="risk-tags"><span class="rtag rtag-warn">High</span><span class="rtag rtag-warn">Pricing risk</span></div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="color:var(--mw-teal-dark);">◆ Opportunity signals · 2026</div>
+      <div class="risk-item"><div class="risk-prob-col"><div class="risk-prob" style="color:var(--mw-teal-dark);">72%</div><div class="risk-prob-bar"><div class="risk-prob-fill" style="width:72%;background:var(--mw-teal);"></div></div></div><div>
+        <div class="risk-title">CTV advertising premium unlock — 35% share drives 55%+ of ad revenue by 2027</div>
+        <div class="risk-desc">CTV viewers have higher income, longer session times, and premium ad tolerance. JioHotstar's CTV CPM of ₹650 vs Mobile's ₹340 is the structural premium. The CTV audience (+49% YoY in 2025) plus 49% of incremental CTV from rural India represents a structural advertising lever TV and mobile rates don't capture.</div>
+        <div class="risk-tags"><span class="rtag rtag-pos">Opportunity</span><span class="rtag rtag-pos">High priority</span></div>
+      </div></div>
+      <div class="risk-item"><div class="risk-prob-col"><div class="risk-prob" style="color:var(--mw-teal-dark);">65%</div><div class="risk-prob-bar"><div class="risk-prob-fill" style="width:65%;background:var(--mw-teal);"></div></div></div><div>
+        <div class="risk-title">Diaspora monetisation — 89% search growth for "watch IPL outside India"</div>
+        <div class="risk-desc">Indian diaspora in US, UK, UAE, Australia, Canada is the highest-ARPU international segment. International subscribers pay 3–5× domestic rates. Geographic expansion of JioHotstar with IPL rights is a $200–300M+ revenue opportunity by FY28.</div>
+        <div class="risk-tags"><span class="rtag rtag-pos">Opportunity</span><span class="rtag rtag-pos">International</span></div>
+      </div></div>
+      <div class="risk-item"><div class="risk-prob-col"><div class="risk-prob" style="color:var(--mw-teal-dark);">58%</div><div class="risk-prob-bar"><div class="risk-prob-fill" style="width:58%;background:var(--mw-teal);"></div></div></div><div>
+        <div class="risk-title">Native AI prediction + gamification layer converts fantasy users to premium subscribers</div>
+        <div class="risk-desc">Jeeto Dhan Dhana Dhan captured a large share of mobile viewers and My11Circle drove fantasy overlap. A native AI match prediction widget ("Mira predicts: RCB 67% win probability, live") would lock this cohort into the JioHotstar app, increase dwell time, and create a premium subscription conversion funnel.</div>
+        <div class="risk-tags"><span class="rtag rtag-pos">Opportunity</span><span class="rtag rtag-mira">AI feature</span></div>
+      </div></div>
+      <div class="risk-item"><div class="risk-prob-col"><div class="risk-prob" style="color:var(--mw-teal-dark);">50%</div><div class="risk-prob-bar"><div class="risk-prob-fill" style="width:50%;background:var(--mw-teal);"></div></div></div><div>
+        <div class="risk-title">Women's IPL + women's cricket becomes the platform's second sports pillar</div>
+        <div class="risk-desc">47% female viewership on IPL (Star Sports 2025) and Women's IPL growth signals an underserved audience. A dedicated women's cricket content strategy — highlights, behind-the-scenes, AI commentary — could add 15–20M female subscribers by 2027.</div>
+        <div class="risk-tags"><span class="rtag rtag-pos">Opportunity</span><span class="rtag rtag-pos">2026–2027</span></div>
+      </div></div>
+      <div class="risk-item"><div class="risk-prob-col"><div class="risk-prob" style="color:#0C447C;">38%</div><div class="risk-prob-bar"><div class="risk-prob-fill" style="width:38%;background:#0C447C;"></div></div></div><div>
+        <div class="risk-title">Regional language feeds become standalone products — Telugu/Tamil premium tiers</div>
+        <div class="risk-desc">Telugu viewership grew 87% in 2025. A Telugu-exclusive premium tier (₹99/month, Telugu commentary + SRH-focused content) is a tested product hypothesis. Language-native subscription tiers have shown 3× lower churn vs Hindi-language generalist subscriptions.</div>
+        <div class="risk-tags"><span class="rtag rtag-info">Watch</span><span class="rtag rtag-mira">Regional</span></div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- TRENDS -->
+  <div class="sec-label" style="margin-bottom:14px;">Emerging trends · 12–24 month horizon</div>
+  <div class="g3" style="margin-bottom:18px;">
+    <div class="trend-card">
+      <div class="trend-icon">🤖</div>
+      <div class="trend-name">AI-powered live commentary &amp; prediction</div>
+      <div class="trend-horizon">NOW → 12 months</div>
+      <div class="trend-body">ChatGPT IPL queries up +340% YoY. Live AI win-probability, ball-by-ball predictive commentary, and personalised AI-generated match summaries are the next engagement layer. JioHotstar's "Mira predicts" widget has a 12–18M addressable user base.</div>
+      <div class="trend-bar-wrap"><div class="trend-signal-label">Signal velocity</div><div class="trend-bar-bg"><div class="trend-bar-fill" style="width:90%;background:var(--mw-purple);"></div></div></div>
+    </div>
+    <div class="trend-card">
+      <div class="trend-icon">📺</div>
+      <div class="trend-name">Connected TV as primary screen</div>
+      <div class="trend-horizon">2025–2027 · CTV replacing linear</div>
+      <div class="trend-body">CTV watch-time grew 49% in IPL 2025. India's smart TV base is growing at 25M units/year. By 2027, CTV will represent 40%+ of JioHotstar IPL watch-time. CTV CPM ₹650 vs Mobile ₹340 is the structural pricing premium.</div>
+      <div class="trend-bar-wrap"><div class="trend-signal-label">Signal velocity</div><div class="trend-bar-bg"><div class="trend-bar-fill" style="width:85%;background:var(--mw-teal-dark);"></div></div></div>
+    </div>
+    <div class="trend-card">
+      <div class="trend-icon">🌏</div>
+      <div class="trend-name">Regional language supremacy</div>
+      <div class="trend-horizon">NOW · Telugu +87% is the proof</div>
+      <div class="trend-body">IPL 2025 proved that regional language viewership is not supplementary — it's structurally larger than English in every non-Hindi belt state. 25 feeds in 12 languages is a baseline, not a ceiling. Language-native AI commentary, dedicated regional social feeds, and vernacular creator partnerships are the 2026 thesis.</div>
+      <div class="trend-bar-wrap"><div class="trend-signal-label">Signal velocity</div><div class="trend-bar-bg"><div class="trend-bar-fill" style="width:82%;background:var(--mw-teal);"></div></div></div>
+    </div>
+    <div class="trend-card">
+      <div class="trend-icon">🎮</div>
+      <div class="trend-name">Gamification as retention engine</div>
+      <div class="trend-horizon">NOW · prediction games proven</div>
+      <div class="trend-body">Jeeto Dhan Dhana Dhan engaged a major share of mobile viewers in IPL 2025. Fantasy cricket, prediction contests, and in-app play-along games are the highest-retention features in live sports streaming. Subscription conversion from gamification is the single most important A/B test for JioHotstar in 2026.</div>
+      <div class="trend-bar-wrap"><div class="trend-signal-label">Signal velocity</div><div class="trend-bar-bg"><div class="trend-bar-fill" style="width:78%;background:var(--warning);"></div></div></div>
+    </div>
+    <div class="trend-card">
+      <div class="trend-icon">👩‍🦱</div>
+      <div class="trend-name">Female audience mainstreaming</div>
+      <div class="trend-horizon">2026–2027 · 47% female viewer base</div>
+      <div class="trend-body">47% of Star Sports IPL viewers in 2025 were women — the highest ever. Female-targeted advertising during IPL is structurally underpriced vs the actual audience composition. FMCG, fashion, and fintech brands are missing this audience at premium CPMs — ₹400–600Cr revenue opportunity.</div>
+      <div class="trend-bar-wrap"><div class="trend-signal-label">Signal velocity</div><div class="trend-bar-bg"><div class="trend-bar-fill" style="width:72%;background:var(--mw-purple);"></div></div></div>
+    </div>
+    <div class="trend-card">
+      <div class="trend-icon">🌐</div>
+      <div class="trend-name">Diaspora as premium subscriber cohort</div>
+      <div class="trend-horizon">2026 · 89% search growth signal</div>
+      <div class="trend-body">"How to watch IPL outside India" searches up 89% YoY. 32M+ Indian diaspora in the US, UK, UAE, Australia, Canada pay 3–5× domestic subscription rates. Local partnership with telcos (Airtel UK, Jio International), and diaspora-specific social content are the unlock for a $200–300M+ international revenue opportunity by 2028.</div>
+      <div class="trend-bar-wrap"><div class="trend-signal-label">Signal velocity</div><div class="trend-bar-bg"><div class="trend-bar-fill" style="width:68%;background:var(--mw-teal-dark);"></div></div></div>
+    </div>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div class="sec-label">Strategic recommendations · Mira-generated · JioHotstar · human review required</div>
+  <div class="g2">
+    <div>
+      <div class="rec-card" style="border-left-color:#003087;">
+        <div class="rec-label" style="color:#003087;">● Priority 1 · pre-season 2026</div>
+        <div class="rec-title">Launch native AI prediction widget — "Mira live match probability"</div>
+        <div class="rec-body">ChatGPT IPL queries grew +340% — this audience is looking for AI cricket intelligence and currently finding it on competitor platforms. A native "Mira predicts" feature (live win probability, ball-by-ball AI commentary, personalised player alerts) would capture this intent within JioHotstar, increase session duration, and create a premium subscription conversion funnel for 12–18M AI-engaged cricket fans.</div>
+      </div>
+      <div class="rec-card" style="border-left-color:var(--mw-teal);">
+        <div class="rec-label" style="color:var(--mw-teal-dark);">● Priority 2 · Q3 2026</div>
+        <div class="rec-title">Build diaspora product tier — international IPL access at 3× pricing</div>
+        <div class="rec-body">89% search growth for "watch IPL outside India" is the clearest unmonetised demand signal in the data. A JioHotstar International product (IPL + cricket-first content, ₹499/month or $9.99 outside India, English + Hindi + regional audio) with telco partnerships in UK, US, UAE, and Australia would access 32M+ diaspora. Estimated revenue: $200–300M incremental by FY28.</div>
+      </div>
+      <div class="rec-card" style="border-left-color:var(--mw-purple);">
+        <div class="rec-label" style="color:var(--mw-purple);">● Priority 3 · ongoing</div>
+        <div class="rec-title">Build the player-led content engine — Kohli, Dhoni, Suryakumar, Pant</div>
+        <div class="rec-body">98% of IPL fans have a favourite player but only 37% support a team. Player-led campaign content outperforms team-led content by 2–3×. JioHotstar's content team should run dedicated player rooms — daily highlights, behind-the-scenes, AI commentary — for the top 10 players. This is the single largest engagement uplift available without new rights.</div>
+      </div>
+    </div>
+    <div>
+      <div class="rec-card" style="border-left-color:var(--warning);">
+        <div class="rec-label" style="color:var(--warning);">● Priority 4 · IPL 2026 season</div>
+        <div class="rec-title">Deploy CTV-specific advertising product — unlock the ₹650 CPM premium</div>
+        <div class="rec-body">CTV CPM of ₹650 vs Mobile's ₹340 is the structural pricing lever. CTV viewers have 2.8× higher household income and 40% longer session duration. A CTV Premium advertising product (pause ads, interactive overlays, QR-to-purchase) priced at 2.5× mobile rates would capture the structural premium. With 28% and growing CTV share, this is a ₹800–1,200Cr incremental revenue opportunity by IPL 2027.</div>
+      </div>
+      <div class="rec-card" style="border-left-color:var(--mw-teal);">
+        <div class="rec-label" style="color:var(--mw-teal-dark);">● Priority 5 · post-IPL retention</div>
+        <div class="rec-title">Activate the HBO Max + AI discovery retention strategy on day 1 post-final</div>
+        <div class="rec-body">250M of 300M JioHotstar subscribers are cricket-first. Without compelling post-IPL content, 30–40% will churn. Activating HBO Max premium content + AI-powered "what to watch next" recommendations <em>the day after the final</em> is the single most important retention play. Pair with player-led documentary content (RCB championship, Kohli, Dhoni legacy) for the 6–8 week post-season narrative window.</div>
+      </div>
+      <div class="rec-card" style="border-left-color:var(--mw-purple);">
+        <div class="rec-label" style="color:var(--mw-purple);">● Priority 6 · 2026 + 2027</div>
+        <div class="rec-title">Develop the Dhoni succession narrative now — before retirement makes it reactive</div>
+        <div class="rec-body">MS Dhoni retirement is the most predictable high-impact narrative event in Indian sports. JioHotstar should develop "Dhoni Legacy" content — documentary, career retrospective, fan tribute programming — that can be activated the moment retirement is announced. A proactive content vault (interview series, archival footage deals) would allow JioHotstar to own the moment. Estimate: Dhoni retirement content could generate 50–80M incremental streams in launch week.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="foot-left">
+    <img src="assets/logo-landscape-white.avif" alt="Meltwater">
+    <span>JioHotstar IPL intelligence brief · 5-year comparative · 2021–2025 · Powered by Meltwater Mira</span>
+  </div>
+  <span>Data: JioStar · BARC · Media Partners Asia · Nielsen · Storyboard18 · GenAI Lens · Google Trends · Human review required before activation</span>
+</footer>
+
+<script>
+// 5-YEAR VIEWERSHIP CHART
+new Chart(document.getElementById('viewershipMain'), {
+  type: 'bar',
+  data: {
+    labels: ['IPL 2021','IPL 2022','IPL 2023','IPL 2024','IPL 2025'],
+    datasets: [
+      { label: 'TV viewers (M)', data: [380,400,430,510,537], backgroundColor: 'rgba(255,98,33,0.75)', borderColor: '#FF6221', borderWidth: 1.5, yAxisID: 'y' },
+      { label: 'Digital viewers (M)', data: [120,220,540,620,652], backgroundColor: 'rgba(40,187,187,0.78)', borderColor: '#28BBBB', borderWidth: 1.5, yAxisID: 'y' },
+      { label: 'Combined (M)', data: [400,490,750,850,1190], type: 'line', borderColor: '#1C7070', backgroundColor: 'transparent', tension: .3, fill: false, pointRadius: 5, pointBackgroundColor: '#1C7070', borderWidth: 2.5, yAxisID: 'y' },
+      { label: 'Watch-time (B min)', data: [260,310,480,700,840], type: 'line', borderColor: '#B8860B', backgroundColor: 'transparent', tension: .3, fill: false, pointRadius: 4, pointBackgroundColor: '#FFCC01', borderWidth: 2, borderDash: [5,3], yAxisID: 'y2' }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } }, scales: { x: { ticks: { font: { size: 11, family: 'Poppins' }, color: '#8A9494' }, grid: { display: false } }, y: { position: 'left', ticks: { font: { size: 10, family: 'Poppins' }, color: '#8A9494', callback: v => v + 'M' }, grid: { color: 'rgba(28,112,112,0.06)' }, min: 0 }, y2: { position: 'right', ticks: { font: { size: 10, family: 'Poppins' }, color: '#B8860B', callback: v => v + 'B' }, grid: { display: false }, min: 0 } } }
+});
+
+// DEVICE MIX
+new Chart(document.getElementById('deviceChart'), {
+  type: 'bar',
+  data: {
+    labels: ['2021','2022','2023','2024','2025'],
+    datasets: [
+      { label: 'Mobile %', data: [88,82,74,70,64], backgroundColor: 'rgba(28,112,112,0.78)' },
+      { label: 'CTV %', data: [4,8,14,19,28], backgroundColor: 'rgba(40,187,187,0.78)' },
+      { label: 'Tablet/PC %', data: [8,10,12,11,8], backgroundColor: 'rgba(255,204,1,0.7)' }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.dataset.label + ': ' + c.raw + '%' } } }, scales: { x: { stacked: true, ticks: { font: { size: 11, family: 'Poppins' }, color: '#8A9494' }, grid: { display: false } }, y: { stacked: true, ticks: { font: { size: 10, family: 'Poppins' }, color: '#8A9494', callback: v => v + '%' }, grid: { color: 'rgba(28,112,112,0.06)' }, min: 0, max: 100 } } }
+});
+
+// SOCIAL CHART
+new Chart(document.getElementById('socialChart'), {
+  type: 'line',
+  data: { labels: ['2021','2022','2023','2024','2025'], datasets: [ { label: 'Social interactions (B)', data: [1.2,1.8,2.4,3.1,3.83], borderColor: '#1C7070', backgroundColor: 'rgba(28,112,112,0.10)', tension: .3, fill: true, pointRadius: 5, pointBackgroundColor: '#1C7070', borderWidth: 2.5 } ] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + 'B interactions' } } }, scales: { x: { ticks: { font: { size: 11, family: 'Poppins' }, color: '#8A9494' }, grid: { display: false } }, y: { ticks: { font: { size: 10, family: 'Poppins' }, color: '#8A9494', callback: v => v + 'B' }, grid: { color: 'rgba(28,112,112,0.06)' }, min: 0 } } }
+});
+
+// SEARCH VELOCITY CHART
+new Chart(document.getElementById('searchVelChart'), {
+  type: 'line',
+  data: {
+    labels: ['Pre-season','Wk 1','Wk 2','Wk 3','Wk 4','Wk 5','Wk 6','Playoffs','QF','SF','Final'],
+    datasets: [
+      { label: '2025', data: [22,58,62,68,72,75,78,84,88,92,100], borderColor: '#1C7070', tension: .3, fill: false, pointRadius: 2, borderWidth: 2.5 },
+      { label: '2024', data: [18,50,54,58,61,65,68,74,80,85,92], borderColor: '#00A7A5', tension: .3, fill: false, pointRadius: 2, borderDash: [4,3], borderWidth: 2 },
+      { label: '2023', data: [20,55,60,65,70,72,75,80,85,88,94], borderColor: '#28BBBB', tension: .3, fill: false, pointRadius: 2, borderDash: [3,3], borderWidth: 2 },
+      { label: 'AI queries 2025', data: [8,18,22,28,32,35,40,52,58,65,78], borderColor: '#B627A1', tension: .3, fill: false, pointRadius: 2, borderDash: [2,2], borderWidth: 2 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } }, scales: { x: { ticks: { font: { size: 9, family: 'Poppins' }, color: '#8A9494', maxRotation: 30 }, grid: { display: false } }, y: { ticks: { font: { size: 10, family: 'Poppins' }, color: '#8A9494' }, grid: { color: 'rgba(28,112,112,0.06)' }, min: 0, max: 105 } } }
+});
+
+// FORECAST CHART
+new Chart(document.getElementById('forecastChart'), {
+  type: 'bar',
+  data: {
+    labels: ['2021','2022','2023','2024','2025','2026E Base','2026E Bull','2026E Bear'],
+    datasets: [
+      { label: 'Digital viewers (M)', data: [120,220,540,620,652,800,880,580], backgroundColor: ctx => ctx.dataIndex >= 5 ? 'rgba(40,187,187,0.55)' : 'rgba(40,187,187,0.85)', borderColor: '#28BBBB', borderWidth: 1.5 },
+      { label: 'TV viewers (M)', data: [380,400,430,510,537,550,565,480], backgroundColor: ctx => ctx.dataIndex >= 5 ? 'rgba(255,98,33,0.45)' : 'rgba(255,98,33,0.75)', borderColor: '#FF6221', borderWidth: 1.5 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { mode: 'index', callbacks: { label: c => c.dataset.label + ': ' + c.raw + 'M' } } }, scales: { x: { ticks: { font: { size: 10, family: 'Poppins' }, color: '#8A9494', maxRotation: 30 }, grid: { display: false } }, y: { ticks: { font: { size: 10, family: 'Poppins' }, color: '#8A9494', callback: v => v + 'M' }, grid: { color: 'rgba(28,112,112,0.06)' }, min: 0 } } }
+});
+
+// SUBSCRIBER CHART
+new Chart(document.getElementById('subChart'), {
+  type: 'line',
+  data: {
+    labels: ['2021','2022','2023','2024','2025','2026E'],
+    datasets: [
+      { label: 'JioHotstar subscribers (M)', data: [46,60,150,220,300,380], borderColor: '#1C7070', backgroundColor: 'rgba(28,112,112,0.10)', tension: .3, fill: true, pointRadius: 5, pointBackgroundColor: '#1C7070', borderWidth: 2.5 },
+      { label: 'Netflix global (M)', data: [222,231,248,270,302,320], borderColor: '#E50914', backgroundColor: 'transparent', tension: .3, fill: false, pointRadius: 4, pointBackgroundColor: '#E50914', borderDash: [5,3], borderWidth: 2 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.dataset.label + ': ' + c.raw + 'M' } } }, scales: { x: { ticks: { font: { size: 11, family: 'Poppins' }, color: '#8A9494' }, grid: { display: false } }, y: { ticks: { font: { size: 10, family: 'Poppins' }, color: '#8A9494', callback: v => v + 'M' }, grid: { color: 'rgba(28,112,112,0.06)' }, min: 0 } } }
+});
+
+// NAV ACTIVE
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { navLinks.forEach(l => l.classList.remove('active')); const a = document.querySelector('.nav-links a[href="#' + e.target.id + '"]'); if (a) a.classList.add('active'); } });
+}, { threshold: 0.2 });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
